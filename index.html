@@ -260,6 +260,40 @@
   .rp-verdict .vbox .k{font-size:11.5px;color:var(--sub);font-weight:600;}
   .rp-verdict .vbox .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
   .rp-sec{font-size:14px;font-weight:700;margin:20px 0 8px;padding-left:9px;border-left:3px solid var(--teal);}
+  .rp-block{break-inside:avoid;page-break-inside:avoid;}
+  .rp-block.off{display:none;}
+  .rp-toolbar{position:sticky;top:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:14px;}
+  .rp-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;user-select:none;}
+  .rp-toggle input{width:14px;height:14px;margin:0;}
+  .rp-toggle.off{opacity:.45;}
+  .rp-editing [contenteditable]{outline:1px dashed var(--teal);outline-offset:3px;border-radius:4px;}
+  .rp-editing [contenteditable]:focus{outline:2px solid var(--teal);background:rgba(15,107,92,.05);}
+  .rp-edited-badge{font-size:11px;color:var(--amber,#B8860B);font-weight:700;}
+  .rp-block{position:relative;}
+  .rp-editing .rp-block:hover{background:rgba(15,107,92,.03);}
+
+  @media print{
+    @page{size:A4;margin:13mm 12mm;}
+    html,body{background:#fff!important;}
+    .topbar,.tabbar,.toolbar,.rp-toolbar,.rp-actions,.fab,.btn,.chip,
+    #listView,#formView,#surveyView,#dealView,
+    #reportView > header,.rp-memo-label,textarea.memo,.no-print{display:none!important;}
+    #reportView{display:block!important;}
+    .rp{border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important;max-width:none!important;}
+    /* 블록은 나뉘어도 됩니다. 대신 제목이 혼자 남거나 표의 한 줄이 쪼개지지 않게 합니다. */
+    .rp-block{break-inside:auto;}
+    .rp-block.off{display:none!important;}
+    .rp-sec{break-after:avoid;page-break-after:avoid;break-inside:avoid;}
+    table.mini{break-inside:auto;}
+    table.mini tr{break-inside:avoid;page-break-inside:avoid;}
+    table.mini thead{display:table-header-group;}
+    .rp-verdict,.ai-sig,.bld-item,.ban-banner{break-inside:avoid;page-break-inside:avoid;}
+    .rp-head{break-after:avoid;}
+    .rp-footer{break-before:avoid;}
+    p{orphans:3;widows:3;}
+    a[href]:after{content:"";}
+  }
+  .rp-print-only{display:none;}
   .rp p, .rp li{font-size:13.5px;line-height:1.65;}
   .rp-memo-label{font-size:12px;color:var(--sub);margin-bottom:5px;}
   .rp-footer{margin-top:20px;padding-top:12px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--sub);}
@@ -494,7 +528,7 @@
       <h1>후보지 검토 보고서</h1>
       <button class="btn btn-ghost" onclick="closeReport()">← 목록으로</button>
     </header>
-    <div class="rp-actions">
+    <div class="rp-actions no-print">
       <button class="btn btn-primary" onclick="copyReport()">📋 보고서 텍스트 복사</button>
       <button class="btn btn-ghost" onclick="downloadPdf()">📄 PDF 다운로드</button>
       <span style="font-size:12px;color:var(--sub);align-self:center;">텍스트는 카톡·메일용, PDF는 인쇄·공식 보고용</span>
@@ -1115,7 +1149,7 @@ function detailHTML(s,c){
     </div>
     ${simResultHTML(s,c)}
 
-    <div class="sec-title">주변 스터디카페 동향 (반경 500m · 사물함 점유율 = 잘 되는지 지표)</div>
+    <div class="sec-title">주변 스터디카페 동향 (반경 500m · 점유율 = 잘 되는지 지표)</div>
     ${!s.lat ? `<div style="background:#FBF3DF;border-left:3px solid var(--amber);border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.6;margin-bottom:8px;">
       후보지 좌표가 없어 <b>반경 500m 자동 검색이 꺼져 있어요.</b> 아래 목록은 직접 기록한 업체라 거리가 확인되지 않은 상태입니다.<br>
       <span style="color:var(--sub);">"🗺️ 지도"에서 위치를 지정하면 조사 DB 2,000여 곳에서 반경 500m 매장을 점유율과 함께 자동으로 불러옵니다.</span>
@@ -1197,7 +1231,7 @@ function detailHTML(s,c){
       <div class="subcard"${dl&&dl.level==='same'?' style="border-left:3px solid #CE4A36;"':''}>
         <div class="head"><span>${esc(cp.name)||'이름 없음'}${distBadge}${cp._closed?'<span style="font-size:11px;color:var(--red);margin-left:6px;">폐업</span>':''}</span>${srcTag}</div>
         <div class="meta">
-          사물함 점유율 ${cp.locker!=null?`<span class="locker-bar"><i style="width:${Math.min(100,cp.locker)}%${barColor?`;background:${barColor}`:''}"></i></span><b${barColor?` style="color:${barColor}"`:''}>${cp.locker}%</b>`:'미확인'}
+          점유율 ${cp.locker!=null?`<span class="locker-bar"><i style="width:${Math.min(100,cp.locker)}%${barColor?`;background:${barColor}`:''}"></i></span><b${barColor?` style="color:${barColor}"`:''}>${cp.locker}%</b>`:'미확인'}
           · 이용 ${cp.lockerUsed!=null&&cp.lockerUsed!==''&&cp.lockerTotal!=null&&cp.lockerTotal!==''?`<b>${cp.lockerUsed}/${cp.lockerTotal}</b>개`:'—'}
         </div>
       </div>`;
@@ -1547,7 +1581,7 @@ function repairAndParse(raw){
    ═══════════════════════════════════════════════════════════ */
 /* 배포된 파일이 최신인지 확인하는 표시입니다.
    브라우저 콘솔에 MD_VERSION 을 입력하면 바로 볼 수 있습니다. */
-const MD_VERSION = 'v24 · 2026-11-24 · 중개사 정보 통합';
+const MD_VERSION = 'v25 · 2026-12-22 · 보고서 편집·인쇄·링크';
 try{ window.MD_VERSION = MD_VERSION; console.log('명당 ' + MD_VERSION); }catch(_){}
 
 const AI_PROXY_URL  = 'https://myeongdang-ai.yjyu.workers.dev';
@@ -2537,6 +2571,7 @@ function onAuthChanged(user){
   document.getElementById('gateMsg').textContent = '데이터를 불러오는 중…';
   document.getElementById('tabbar').style.display = 'block';
   subscribeSurvey(); // 조사 데이터(regions/cafes) 구독
+  openFromUrl();     // ?report=ID 링크로 들어온 경우 그 보고서를 엽니다
   subscribeDeals();  // 매물 데이터(dealAreas/deals) 구독
   try{ const last = localStorage.getItem('sc-lasttab'); if(last==='survey') switchTab('survey'); }catch(e){}
   unsubSites = db.collection('sites').onSnapshot(snap => {
@@ -2595,12 +2630,170 @@ function doLogout(){ firebase.auth().signOut(); }
 /* ---------- 보고서 ---------- */
 let reportSiteId = null;
 
+/* ═══════════════════════════════════════════════════════════
+   보고서 섹션 켜기/끄기 — 상담 상대에 맞춰 뺄 수 있습니다.
+   선택은 브라우저에 기억되고, 인쇄·PDF·복사에 모두 반영됩니다.
+   ═══════════════════════════════════════════════════════════ */
+const RP_SECTIONS = [
+  ['cost',    '1. 임대 조건'],
+  ['market',  '2. 상권 데이터'],
+  ['eval6',   '2-1. 상권·입지 평가'],
+  ['bld',     '3. 건물 평가'],
+  ['demand',  '3-1. 배후 수요'],
+  ['comp',    '4. 경쟁업체 동향'],
+  ['sim',     '5. 수익성'],
+  ['ai',      '6. AI 체크'],
+  ['memo',    '7. 검토자 의견'],
+  ['extra',   '8. 인터뷰·체크리스트']
+];
+let rpOff = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('rp-off')||'[]')); }catch(e){ return new Set(); } })();
+function rpIsOn(k){ return !rpOff.has(k); }
+function rpToggle(k){
+  rpOff.has(k) ? rpOff.delete(k) : rpOff.add(k);
+  try{ localStorage.setItem('rp-off', JSON.stringify([...rpOff])); }catch(e){}
+  if(reportSiteId) openReport(reportSiteId);
+}
+function rpAll(on){
+  rpOff = on ? new Set() : new Set(RP_SECTIONS.map(x=>x[0]));
+  try{ localStorage.setItem('rp-off', JSON.stringify([...rpOff])); }catch(e){}
+  if(reportSiteId) openReport(reportSiteId);
+}
+function rpToolbarHTML(){
+  const off = rpOff.size;
+  const s = sites.find(x=>x.id===reportSiteId);
+  const edited = !!(s && s.reportEdited);
+  return `<div class="rp-toolbar no-print" id="rpToolbar">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="font-size:12.5px;font-weight:700;">
+        ${rpEditing ? '✏️ 편집 중 — 고칠 곳을 눌러 바로 수정하세요'
+          : `보고서 구성${off?` <span style="color:var(--sub);font-weight:400;">· ${off}개 숨김</span>`:''}`}
+        ${edited && !rpEditing ? `<span class="rp-edited-badge"> · 직접 수정됨 (${esc(s.reportEditedAt||'')})</span>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${rpEditing
+          ? `<button class="btn btn-primary btn-sm" onclick="rpSaveEdits()">💾 저장</button>
+             <button class="btn btn-ghost btn-sm" onclick="rpEditToggle()">취소</button>`
+          : `<button class="btn btn-ghost btn-sm" onclick="rpEditToggle()">✏️ 편집</button>
+             ${edited?`<button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="rpResetEdits()">원본으로</button>`:''}
+             <button class="btn btn-ghost btn-sm" onclick="shareReportLink()">🔗 링크</button>
+             <button class="btn btn-primary btn-sm" onclick="printReport()">🖨 인쇄 · PDF</button>`}
+      </div>
+    </div>
+    ${rpEditing ? `<div style="font-size:11.5px;color:var(--sub);">
+      표의 숫자, 문장, 제목을 직접 고칠 수 있습니다. 저장하면 이 후보지의 보고서로 보관되고, 언제든 원본으로 되돌릴 수 있습니다.
+    </div>` : `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      ${RP_SECTIONS.map(([k,label])=>`<label class="rp-toggle ${rpIsOn(k)?'':'off'}">
+        <input type="checkbox" ${rpIsOn(k)?'checked':''} onchange="rpToggle('${k}')">${esc(label)}</label>`).join('')}
+      <span style="width:1px;height:18px;background:var(--line);margin:0 2px;"></span>
+      <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 8px;" onclick="rpAll(true)">전체 켜기</button>
+      <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 8px;" onclick="rpAll(false)">전체 끄기</button>
+    </div>
+    <div style="font-size:11px;color:var(--sub);margin-top:7px;">
+      끈 항목은 화면·인쇄·PDF에서 모두 빠집니다. 선택은 이 브라우저에 기억됩니다.
+    </div>`}
+  </div>`;
+}
+
+/* 이 보고서로 바로 열리는 링크를 복사합니다 (팀원은 로그인 후 보게 됩니다) */
+function shareReportLink(){
+  const url = location.origin + location.pathname + '?report=' + encodeURIComponent(reportSiteId);
+  copyText(url, '보고서 링크를 복사했어요 — 팀원이 열면 이 보고서가 바로 나옵니다.');
+}
+/* 브라우저 인쇄로 A4 PDF 저장 — 페이지 끊김이 html2canvas보다 정확합니다 */
+function printReport(){
+  const s = sites.find(x=>x.id===reportSiteId);
+  document.title = s ? `${s.name}_검토보고서_${today()}` : '검토보고서';
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title = '스터디카페 후보지 분석 보드'; }, 800); }, 60);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   보고서 본문 직접 편집
+   숫자가 틀렸거나 문장을 다듬고 싶을 때 화면에서 바로 고칩니다.
+   고친 내용은 후보지에 저장되고, 언제든 원본으로 되돌릴 수 있습니다.
+   ═══════════════════════════════════════════════════════════ */
+let rpEditing = false;
+
+function rpEditToggle(){
+  const body = document.getElementById('reportBody');
+  if(!body) return;
+  if(!rpEditing){
+    rpEditing = true;
+    body.classList.add('rp-editing');
+    // 표 칸·문단·제목을 하나씩 고칠 수 있게 엽니다 (구조는 못 바꾸도록 칸 단위)
+    body.querySelectorAll('.rp-block td, .rp-block th, .rp-block p, .rp-sec, .rp-title, .rp-meta, .ai-sig, .bld-item span, .vbox .v')
+      .forEach(el=>{ el.setAttribute('contenteditable','true'); el.setAttribute('spellcheck','false'); });
+    notify('편집 모드 — 고칠 곳을 눌러 바로 수정하세요.');
+  }else{
+    rpEditing = false;
+    body.classList.remove('rp-editing');
+    body.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+  }
+  rpRefreshToolbar();
+}
+
+async function rpSaveEdits(){
+  const s = sites.find(x=>x.id===reportSiteId);
+  const body = document.getElementById('reportBody');
+  if(!s || !body) return;
+  // 편집 흔적을 지운 뒤 통째로 보관합니다
+  const clone = body.cloneNode(true);
+  clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+  clone.querySelectorAll('.rp-toolbar').forEach(el=>el.remove());
+  clone.querySelectorAll('textarea').forEach(t=>{
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:13px;line-height:1.65;white-space:pre-wrap;border:1px solid var(--line);border-radius:9px;padding:10px 12px;';
+    d.textContent = t.value || '(작성된 의견 없음)';
+    t.replaceWith(d);
+  });
+  s.reportEdited = clone.innerHTML;
+  s.reportEditedAt = today();
+  s.reportEditedBy = (fbUser && fbUser.email) || '';
+  try{
+    await persist();
+    rpEditing = false;
+    notify('편집 내용을 저장했어요. 다음에 열면 이 내용이 나옵니다.');
+    openReport(reportSiteId);
+  }catch(e){ notify('저장 실패: ' + (e.message||'')); }
+}
+
+async function rpResetEdits(){
+  const s = sites.find(x=>x.id===reportSiteId); if(!s) return;
+  if(!confirm('직접 고친 내용을 버리고 원본으로 되돌릴까요?\n\n되돌리면 최신 데이터로 다시 만들어집니다.')) return;
+  delete s.reportEdited; delete s.reportEditedAt; delete s.reportEditedBy;
+  try{
+    await persist();
+    rpEditing = false;
+    notify('원본으로 되돌렸어요.');
+    openReport(reportSiteId);
+  }catch(e){ notify('되돌리기 실패: ' + (e.message||'')); }
+}
+function rpRefreshToolbar(){
+  const bar = document.getElementById('rpToolbar');
+  if(bar) bar.outerHTML = rpToolbarHTML();
+}
+
+/* 링크(?report=ID)로 들어오면 해당 보고서를 바로 엽니다 */
+function openFromUrl(){
+  try{
+    const id = new URLSearchParams(location.search).get('report');
+    if(!id) return;
+    let tries = 0;
+    const timer = setInterval(()=>{
+      if(sites.find(x=>x.id===id)){ clearInterval(timer); switchTab('site'); openReport(id); }
+      else if(++tries > 40) clearInterval(timer);   // 20초 안에 못 찾으면 포기
+    }, 500);
+  }catch(e){}
+}
+
 function openReport(id){
   reportSiteId = id;
   const s = sites.find(x=>x.id===id);
   if(!s) return;
+  rpEditing = false;
   const c = calc(s);
-  document.getElementById('reportBody').innerHTML = reportHTML(s,c);
+  // 직접 고친 보고서가 있으면 그것을 보여줍니다
+  const inner = s.reportEdited ? s.reportEdited : reportHTML(s,c);
+  document.getElementById('reportBody').innerHTML = rpToolbarHTML() + inner;
   document.getElementById('listView').style.display='none';
   document.getElementById('formView').style.display='none';
   document.getElementById('reportView').style.display='block';
@@ -2643,6 +2836,7 @@ function reportParts(s,c,forPdf){
     </div>
     ${s.ban?`<div class="ban-banner">🚫 입점 불가 — 자사 체인 상권보호<small>${esc(s.ban.name)}${s.ban.dist!=null?` (약 ${s.ban.dist}m)`:''} 지점이 반경 400m 이내에 확인됨 (${esc(s.ban.date||'')} 조사). 본사 상권보호 기준에 따라 입점 검토 대상에서 제외.</small></div>`:''}
 
+    <div class="rp-block${rpIsOn('cost')?'':' off'}" data-sec="cost">
     <div class="rp-sec">1. 임대 조건 및 고정비</div>
     <table class="mini">
       ${s.owner?`<tr><td>임대 형태</td><td class="num">건물주 소유 (자가)</td></tr>`
@@ -2657,8 +2851,9 @@ function reportParts(s,c,forPdf){
       ${s.owner?'자가 건물이라 보증금·월세 부담이 없습니다. 아래 고정비는 관리비·기타 비용 기준입니다.'
         :`${c.pyeong!=null?`평당 월세 약 ${c.pyeong.toFixed(1)}만원 · `:''}목표 기준(보증금 3,500 / 월세 200): ${gradeLabel[c.grade]}`}
       ${s.nego==='yes'?' · 월세 협상 가능':s.nego==='no'?' · 월세 협상 불가':''}
-    </p>
+    </p></div>
 
+    <div class="rp-block${rpIsOn('market')?'':' off'}" data-sec="market">
     <div class="rp-sec">2. 상권 데이터 (반경 약 500m)</div>
     <table class="mini">
       <tr><td>고등학교</td><td class="num">${s.hs??'미확인'}곳</td></tr>
@@ -2686,7 +2881,7 @@ function reportParts(s,c,forPdf){
           ? '<b style="color:#1E9E6A">충족</b>'
           : '<b style="color:#CE4A36">미달</b>';
       };
-      return `<div class="rp-sec">2-1. 상권·입지 평가 (6대 기준)</div>
+      return `<div class="rp-block${rpIsOn('eval6')?'':' off'}" data-sec="eval6"><div class="rp-sec">2-1. 상권·입지 평가 (6대 기준)</div>
       <table class="mini">
         <tr><th colspan="3" style="text-align:left;color:var(--indigo);font-weight:700;">상권</th></tr>
         <tr><td>안정적 주거상권 — 10대 인구</td><td class="num">${val('pop_teen','명')}</td><td class="num" style="width:60px;">${jd('pop_teen')}</td></tr>
@@ -2704,18 +2899,19 @@ function reportParts(s,c,forPdf){
         <tr><td>가시성 — 보행 시 노출도</td><td class="num" colspan="2">${sel('walk_visible')}</td></tr>
         <tr><td>유입 우위성 — 소비자 경유 동선</td><td class="num" colspan="2">${sel('consumer_flow')}</td></tr>
         <tr><td>유입 우위성 — 경쟁점 대비 동선</td><td class="num" colspan="2">${sel('vs_competitor')}</td></tr>
-      </table>`;
+      </table></div>`;
     })()}
 
+    <div class="rp-block${rpIsOn('bld')?'':' off'}" data-sec="bld">
     <div class="rp-sec">3. 건물 평가 (${c.bldScore}/100)</div>
     <div class="bld-grid">${bldRows}</div>
-    <p style="color:var(--sub);font-size:12.5px;margin-top:5px;">엘리베이터 ${s.elev==='y'?'있음':'없음'} · 주차 ${s.park==='y'?'가능':'불가'} · 24시간 운영 ${s.h24==='y'?'가능':s.h24==='n'?'불가':'미확인'}</p>
+    <p style="color:var(--sub);font-size:12.5px;margin-top:5px;">엘리베이터 ${s.elev==='y'?'있음':'없음'} · 주차 ${s.park==='y'?'가능':'불가'} · 24시간 운영 ${s.h24==='y'?'가능':s.h24==='n'?'불가':'미확인'}</p></div>
 
     ${(()=>{
       const rows = demandCheck(s).filter(r=>r.v != null);
       if(!rows.length) return '';
       const fail = rows.filter(r=>!r.ok).length;
-      return `<div class="rp-sec">3-1. 배후 수요 · 접근성 합격 기준</div>
+      return `<div class="rp-block${rpIsOn('demand')?'':' off'}" data-sec="demand"><div class="rp-sec">3-1. 배후 수요 · 접근성 합격 기준</div>
         <table class="mini">
           <tr><th>항목</th><th class="num">측정값</th><th class="num">기준</th><th class="num">판정</th></tr>
           ${rows.map(r=>{
@@ -2729,9 +2925,10 @@ function reportParts(s,c,forPdf){
         <p style="color:var(--sub);font-size:12.5px;margin-top:5px;">
           ${fail===0?'측정한 항목이 모두 기준을 넘었습니다.':`${fail}개 항목이 기준 미달입니다. 다른 강점이 이를 보완하는지 함께 보세요.`}
           ${s.subwayName?` · 최인접역 ${esc(s.subwayName)}`:''}
-        </p>`;
+        </p></div>`;
     })()}
 
+    <div class="rp-block${rpIsOn('comp')?'':' off'}" data-sec="comp">
     <div class="rp-sec">4. 경쟁업체 동향 (점유율 높은 순)</div>
     ${(()=>{
       const rows = competitorRows(s);
@@ -2745,7 +2942,7 @@ function reportParts(s,c,forPdf){
       return `<table class="mini">
         <tr><th>업체명</th>
           ${hasDist  ? '<th style="text-align:right;">거리</th>' : ''}
-          <th style="text-align:right;">사물함 점유율</th>
+          <th style="text-align:right;">점유율</th>
           ${hasOpen  ? '<th>오픈</th>' : ''}
           ${hasPrice ? '<th style="text-align:right;">1h / 100h / 4주</th>' : ''}
         </tr>
@@ -2765,17 +2962,18 @@ function reportParts(s,c,forPdf){
           </tr>`;
         }).join('')}
       </table>
-      <p style="color:var(--sub);font-size:11.5px;margin-top:4px;">총 ${rows.length}곳 · 점유율 확인 ${surveyed}곳${hasDist?' · 거리는 반경 500m 조사 기록 기준':''}</p>`;
+      <p style="color:var(--sub);font-size:11.5px;margin-top:4px;">총 ${rows.length}곳 · 점유율 확인 ${surveyed}곳${hasDist?' · 거리는 반경 500m 조사 기록 기준':''}</p></div>`;
     })()}
   `;
 
   const memoBlock = forPdf
     ? `<div style="font-size:13px;line-height:1.65;white-space:pre-wrap;border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:60px;">${esc(s.reportMemo||'(작성된 의견 없음)')}</div>`
     : `<div class="rp-memo-label">AI 체크에 대한 보완 의견, 현장에서 확인한 추가·수정 사항을 적으세요. 자동 저장되며 보고서 복사·PDF에 함께 들어갑니다.</div>
-    <textarea class="memo" style="min-height:110px;" placeholder="예) AI가 짚은 경쟁 밀집은 사실이나, 같은 블록 4곳 중 2곳은 사물함 점유율 40% 미만으로 확인됨. 전환 수요 노릴 여지 있음. 화장실 공사는 건물주 부담 협의 진행 중." onchange="saveReportMemo('${s.id}',this.value)">${esc(s.reportMemo||'')}</textarea>`;
+    <textarea class="memo" style="min-height:110px;" placeholder="예) AI가 짚은 경쟁 밀집은 사실이나, 같은 블록 4곳 중 2곳은 점유율 40% 미만으로 확인됨. 전환 수요 노릴 여지 있음. 화장실 공사는 건물주 부담 협의 진행 중." onchange="saveReportMemo('${s.id}',this.value)">${esc(s.reportMemo||'')}</textarea>`;
 
   const part2 = `
     ${forPdf?`<div class="rp-head" style="padding-bottom:10px;margin-bottom:14px;"><div class="rp-eyebrow">스터디카페 창업 후보지 검토 보고서</div><div class="rp-meta"><b style="color:var(--ink);">${esc(s.name)}</b> &nbsp;|&nbsp; 작성일 ${today()}</div></div>`:''}
+    <div class="rp-block${rpIsOn('sim')?'':' off'}" data-sec="sim">
     <div class="rp-sec">5. 수익성 시뮬레이션</div>
     ${(()=>{ const r = calcSim(s,c.fixed); return r ? `<table class="mini">
       <tr><td>가정: 좌석 ${r.seats}석 × 월 ${s.sim.fee}만원 × 점유율 ${s.sim.occ}%</td><td class="num"></td></tr>
@@ -2785,20 +2983,27 @@ function reportParts(s,c,forPdf){
       <tr><td>회수 대상 투자 (초기투자${s.premium?'+권리금':''})</td><td class="num">${won(r.totalInvest)}</td></tr>
       <tr class="total"><td>손익분기</td><td class="num">${r.payback!=null?r.payback+'개월':'수익 없음 — 회수 불가'}</td></tr>
     </table>` : '<p style="color:var(--sub);">시뮬레이션 미입력 — 상세 화면에서 좌석·요금·점유율을 입력하면 채워집니다.</p>'; })()}
+    </div>
 
+    <div class="rp-block${rpIsOn('ai')?'':' off'}" data-sec="ai">
     <div class="rp-sec">6. AI 체크 — 주의해서 봐야 할 신호</div>
     ${s.aiCheck && s.aiCheck.signals && s.aiCheck.signals.length
       ? s.aiCheck.signals.map(g=>`<div class="ai-sig ${g.type==='warn'?'warn':'good'}">${g.type==='warn'?'⚠️':'💡'} ${esc(g.text)}</div>`).join('') + `<p style="color:var(--sub);font-size:12px;">${esc(s.aiCheck.date)} 자동 조사 · 웹검색 기반 추정</p>`
       : '<p style="color:var(--sub);">AI 자동 조사 기록 없음 — 수정 화면에서 "주소로 자동 조사"를 실행하면 채워집니다.</p>'}
+    </div>
 
+    <div class="rp-block${rpIsOn('memo')?'':' off'}" data-sec="memo">
     <div class="rp-sec">7. 검토자 의견 (추가 확인·수정 사항)</div>
     ${memoBlock}
+    </div>
 
+    <div class="rp-block${rpIsOn('extra')?'':' off'}" data-sec="extra">
     ${(s.interviews||[]).length ? `<div class="rp-sec">8. 학생 인터뷰 요약 (${s.interviews.length}건)</div>
       ${s.interviews.map(iv=>`<p>• <b>${esc(iv.who)||'응답자'}</b>${iv.q4?` — 중요 요소: ${esc(iv.q4)}`:''}${iv.q3?` / 통학 허용: ${esc(iv.q3)}`:''}${iv.q5?` / 기대: ${esc(iv.q5)}`:''}</p>`).join('')}` : ''}
 
     ${remaining.length ? `<div class="rp-sec">남은 확인 사항 (체크리스트 미완료 ${remaining.length}건)</div>
       ${remaining.map(t=>`<p>☐ ${t}</p>`).join('')}` : '<div class="rp-sec">체크리스트</div><p>✅ 전체 항목 확인 완료</p>'}
+    </div>
 
     <div class="rp-footer">본 보고서의 상권 데이터와 AI 체크는 웹검색·직접 조사 기반 추정치를 포함하며, 계약 전 현장 실사와 공부서류 확인이 필요합니다.</div>
   `;
@@ -2834,7 +3039,7 @@ function addCanvasPaged(pdf, canvas, isFirstPage, breaks){
   // breaks: 자르면 안 되는 블록의 시작 y좌표 목록(캔버스 픽셀) — 이 경계에 맞춰 페이지를 나눔
   const PW = 210, PH = 297;
   const pageHpx = Math.floor(canvas.width * (PH / PW));
-  const MIN_FILL = 0.45; // 페이지를 최소 45% 이상 채워야 경계 이동 허용 (여백 과다 방지)
+  const MIN_FILL = 0.82; // 페이지를 82% 이상 채운 뒤에만 경계로 당겨 자릅니다 (빈 페이지 방지)
   const bps = (breaks || []).slice().sort((a,b)=>a-b);
   let y = 0, first = isFirstPage;
 
@@ -2872,14 +3077,18 @@ async function downloadPdf(){
   try{
     await ensurePdfLibs();
     const c = calc(s);
-    const parts = reportParts(s, c, true);
+    const parts = s.reportEdited
+      ? { part1: s.reportEdited, part2: '' }
+      : reportParts(s, c, true);
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit:'mm', format:'a4' });
     holder.style.cssText = 'position:absolute;left:-10000px;top:0;width:794px;background:#fff;';
     document.body.appendChild(holder);
-    const pages = [parts.part1, parts.part2];
+    const pages = [parts.part1, parts.part2].filter(x=>x && x.trim());
     for(let i=0;i<pages.length;i++){
       holder.innerHTML = `<div class="rp" style="border:none;border-radius:0;padding:36px 32px;">${pages[i]}</div>`;
+      holder.querySelectorAll('.rp-block.off').forEach(el=>el.remove());   // 끈 섹션 제외
+      if(!holder.querySelector('.rp-sec')) continue;                        // 내용이 없으면 페이지를 만들지 않음
       // 자르면 안 되는 블록의 시작 위치를 미리 측정 (섹션 제목·표·카드 단위)
       const hostTop = holder.getBoundingClientRect().top;
       const SCALE = 2;
@@ -3957,7 +4166,7 @@ function renderRegionList(v){
 
   v.innerHTML = `
     <header style="display:flex;justify-content:space-between;align-items:flex-start;">
-      <div><h1>스터디카페 조사</h1><div class="sv-sub">지역을 선택하세요 — 사물함 점유율 상권분석 · 고스카 전환 타깃 · 비상주 추천</div></div>
+      <div><h1>스터디카페 조사</h1><div class="sv-sub">지역을 선택하세요 — 점유율 상권분석 · 전환 타깃 · 비상주 추천</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
         <button class="btn btn-ghost btn-sm" onclick="toggleNaverImport()">📥 네이버 책갈피</button>
         <button class="btn btn-primary" onclick="addRegion()">+ 지역 추가</button>
