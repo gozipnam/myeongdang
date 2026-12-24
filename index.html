@@ -251,6 +251,35 @@
   /* 보고서 */
   .report-view{display:none;}
   .rp{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;}
+  /* ── 보고서 문서 구성 ── */
+  .rp-cover{min-height:220px;padding:28px 0 22px;border-bottom:2px solid var(--ink);margin-bottom:22px;}
+  .rp-cover .lead{font-size:11.5px;font-weight:700;color:var(--teal);letter-spacing:.08em;}
+  .rp-cover h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin:10px 0 6px;}
+  .rp-cover .sub{font-size:14.5px;font-weight:700;color:var(--teal);margin-bottom:12px;}
+  .rp-cover .spec{font-size:12.5px;color:var(--sub);}
+  .rp-kpi{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 14px;}
+  .rp-kpi .box{flex:1;min-width:118px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;text-align:center;}
+  .rp-kpi .box .k{font-size:10.5px;color:var(--sub);font-weight:600;}
+  .rp-kpi .box .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 1px;white-space:nowrap;}
+  .rp-kpi .box .v.long{font-size:14px;}
+  .rp-kpi .box .n{font-size:10px;color:var(--sub);}
+  .rp-oneline{border-left:4px solid var(--teal);background:var(--bg);border-radius:0 9px 9px 0;padding:12px 15px;font-size:12.5px;line-height:1.75;}
+  .rp-meta-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px;}
+  .rp-meta-table td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+  .rp-meta-table td:first-child{width:92px;font-weight:700;color:var(--teal);}
+  .rp-toc h2{font-size:22px;font-weight:800;margin:0 0 4px;}
+  .rp-toc ol{list-style:none;padding:0;margin:14px 0 0;}
+  .rp-toc li{font-size:13px;padding:5px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:10px;}
+  .rp-toc li.sub{font-size:12px;color:var(--sub);padding-left:16px;border-bottom:none;padding-top:2px;padding-bottom:2px;}
+  .rp-toc li b{font-weight:700;}
+  .rp-agenda{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:9px;}
+  .rp-agenda .t{font-size:13px;font-weight:700;color:var(--teal);margin-bottom:5px;}
+  .rp-agenda ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.7;}
+  .rp-callout{border-left:4px solid var(--teal);background:var(--bg);border-radius:0 9px 9px 0;padding:11px 14px;font-size:12.5px;line-height:1.7;margin:10px 0;}
+  .rp-appendix{font-size:12px;line-height:1.75;}
+  .rp-appendix ol{padding-left:18px;margin:8px 0;}
+  .rp-appendix li{margin-bottom:5px;}
+  .rp-src{font-size:11.5px;line-height:1.8;}
   .rp-head{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:18px;}
   .rp-eyebrow{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:0.06em;}
   .rp-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:4px 0 2px;}
@@ -289,6 +318,11 @@
     table.mini thead{display:table-header-group;}
     .rp-verdict,.ai-sig,.bld-item,.ban-banner{break-inside:avoid;page-break-inside:avoid;}
     .rp-head{break-after:avoid;}
+    .rp-cover{break-after:page;min-height:auto;}
+    .rp-toc{break-after:page;}
+    .page-break{break-after:page;}
+    .rp-kpi,.rp-oneline,.rp-agenda,.rp-callout{break-inside:avoid;}
+    .rp-toc li{break-inside:avoid;}
     .rp-footer{break-before:avoid;}
     p{orphans:3;widows:3;}
     a[href]:after{content:"";}
@@ -415,6 +449,19 @@
     </div>
 
     <div class="form-card">
+      <h2>실매출 기준점 (참고 운영 매장)</h2>
+      <div class="desc">실제로 돌아가는 매장의 월매출을 기준으로 삼으면, 가정이 아니라 실적에서 출발하는 보고서가 됩니다.</div>
+      <div class="grid3" style="margin-top:8px;">
+        <div class="field"><label>참고 매장명</label><input id="f_anchorName" placeholder="예: 서울 개봉역점"><div class="hint">직영·가맹 등 실매출을 아는 매장</div></div>
+        <div class="field"><label>참고 매장 월평균 매출 (만원)</label><input id="f_anchorRevenue" type="number" placeholder="1304" oninput="liveCalc()"><div class="hint">넣으면 이 값이 시나리오 기준이 됩니다</div></div>
+        <div class="field"><label>참고 매장 조건</label><input id="f_anchorNote" placeholder="46평·53석·지하B1·2년차"></div>
+        <div class="field"><label>매월 생활비 인출 (만원)</label><input id="f_drawMonthly" type="number" placeholder="150" oninput="liveCalc()"><div class="hint">주식과 공정 비교용 — 같은 금액을 빼고 계산</div></div>
+        <div class="field"><label>주 수요층 연 감소율 (%)</label><input id="f_popDecay" type="number" step="0.01" placeholder="-3.78" oninput="liveCalc()"><div class="hint">10~29세 인구 추세 · 음수로 입력</div></div>
+      </div>
+      <div id="bandBox" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="form-card">
       <h2>인수창업 (기존 매장 인수 시)</h2>
       <div class="desc">신규 출점이면 비워두세요. 값을 넣으면 수익성 역산이 함께 계산됩니다.</div>
       <div class="grid3" style="margin-top:8px;">
@@ -482,6 +529,20 @@
         <div class="field"><label>지하철역 거리 (m)</label><input id="f_distSubway" type="number" placeholder="250" oninput="liveCalc()"><div class="hint">기준 500m 이내</div></div>
         <div class="field"><label>중심상권 거리 (m)</label><input id="f_distCore" type="number" placeholder="300" oninput="liveCalc()"><div class="hint">기준 500m 이내</div></div>
         <div class="field"><label>지하철역명</label><input id="f_subwayName" placeholder="다산역"></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--teal);margin:14px 0 6px;">연령 구조 — 누가 돈을 낼 것인가</div>
+      <div class="grid3">
+        <div class="field"><label>총인구 (명)</label><input id="f_popTotal" type="number" placeholder="22761" oninput="liveCalc()"><div class="hint">비율 계산 기준</div></div>
+        <div class="field"><label>30~59세 거주 (명)</label><input id="f_popAdult" type="number" placeholder="9353" oninput="liveCalc()"><div class="hint">성인 유료 수요 후보</div></div>
+        <div class="field"><label>60세 이상 (명)</label><input id="f_popOld" type="number" placeholder="8651" oninput="liveCalc()"><div class="hint">비중 높으면 유료 전환 어려움</div></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--teal);margin:14px 0 6px;">무료 학습공간 — 진짜 경쟁자</div>
+      <div class="grid3">
+        <div class="field"><label>공공도서관명</label><input id="f_libName" placeholder="부산도서관"></div>
+        <div class="field"><label>거리 (m)</label><input id="f_libDist" type="number" placeholder="293" oninput="liveCalc()"><div class="hint">가까울수록 유료 전환 장벽</div></div>
+        <div class="field"><label>운영시간</label><input id="f_libHours" placeholder="화~금 09~22시, 토·일 09~18시"><div class="hint">겹치지 않는 시간대가 우리 기회</div></div>
       </div>
 
       <div style="font-size:12px;font-weight:700;color:var(--teal);margin:14px 0 6px;">호갱노노 — 소득 수준 (참고)</div>
@@ -1581,7 +1642,7 @@ function repairAndParse(raw){
    ═══════════════════════════════════════════════════════════ */
 /* 배포된 파일이 최신인지 확인하는 표시입니다.
    브라우저 콘솔에 MD_VERSION 을 입력하면 바로 볼 수 있습니다. */
-const MD_VERSION = 'v25 · 2026-12-22 · 보고서 편집·인쇄·링크';
+const MD_VERSION = 'v30 · 2026-12-24 · 와우플·고스카 사물함 자동 조사';
 try{ window.MD_VERSION = MD_VERSION; console.log('명당 ' + MD_VERSION); }catch(_){}
 
 const AI_PROXY_URL  = 'https://myeongdang-ai.yjyu.workers.dev';
@@ -1899,6 +1960,132 @@ function calcSim(s, fixed){
   const payback = profit > 0 && totalInvest > 0 ? Math.ceil(totalInvest / profit) : null;
   return { seats, revenue, profit, totalInvest, payback };
 }
+/* ═══════════════════════════════════════════════════════════
+   투자 판단 엔진 — 시나리오 밴드 · 기회비용 · 투자금 레버
+   단위는 모두 만원. 기준값은 아래 상수만 고치면 됩니다.
+   ═══════════════════════════════════════════════════════════ */
+const INV_RULE = {
+  years: 7,                      // 비교 기간
+  stockRate: 0.05,               // 기회비용 기준 수익률 (연)
+  varCost: 0.065,                // 변동비율 (카드·결제·플랫폼 수수료 등)
+  // 실매출 기준점(앵커)이 있을 때 — 그 매출을 천장으로 보고 깎아 내려갑니다
+  bands: [
+    ['보수',    0.50],
+    ['지역보정', 0.70],
+    ['중립',    0.85],
+    ['목표',    1.00]
+  ],
+  // 앵커가 없을 때 — 가정 매출 자체가 중립이므로 그 주위로 폅니다
+  bandsNoAnchor: [
+    ['보수',  0.70],
+    ['중립',  1.00],
+    ['낙관',  1.20]
+  ]
+};
+
+/* 같은 돈을 주식·예금에 넣었을 때의 7년 후 잔액.
+   월 복리로 굴리면서 매월 draw 만원씩 빼 씁니다.
+   스터디카페는 순익을 생활비로 쓰므로, 주식도 같은 금액을 빼야 공정한 비교가 됩니다.
+   FV = P(1+r)^n − W × [((1+r)^n − 1) / r] */
+function stockBaseline(invest, rate, years, draw){
+  const r = (rate ?? INV_RULE.stockRate) / 12;
+  const n = (years ?? INV_RULE.years) * 12;
+  const g = Math.pow(1 + r, n);
+  const fv = invest * g;
+  const w = (draw || 0) * ((g - 1) / r);
+  return Math.round(Math.max(0, fv - w));
+}
+
+/* 월매출 → 월순익 (변동비·고정비 차감) */
+function monthlyProfit(revenue, fixed){
+  return Math.round(revenue * (1 - INV_RULE.varCost) - fixed);
+}
+
+/* 시나리오 밴드 — 기준 월매출에 환산율을 곱해 단계별로 펼칩니다.
+   기준 월매출은 ① 실매출을 아는 참고 매장(앵커) ② 없으면 좌석×요금×점유율 가정 순으로 잡습니다. */
+function scenarioBand(s, c){
+  const sim = calcSim(s, c.fixed);
+  const base = s.anchorRevenue ?? (sim ? sim.revenue : null);
+  if(base == null || !base) return null;
+  const years = INV_RULE.years;
+  const dep = s.owner ? 0 : (s.deposit ?? 0);
+  const init = (s.sim?.invest ?? 0) + (s.premium ?? 0);   // 회수 대상 (보증금은 돌려받으므로 제외)
+  const invest = init + dep;                              // 묶이는 총자금
+  const draw = s.drawMonthly ?? null;                      // 매월 생활비 인출 (주식 비교 조건)
+  const stock = stockBaseline(invest, INV_RULE.stockRate, years, draw);
+  const bands = s.anchorRevenue != null ? INV_RULE.bands : INV_RULE.bandsNoAnchor;
+  const rows = bands.map(([label, rate])=>{
+    const rev = Math.round(base * rate);
+    const profit = monthlyProfit(rev, c.fixed);
+    const payback = profit > 0 ? +(init / profit / 12).toFixed(1) : null;
+    // 주식도 매월 draw를 빼므로, 사업 쪽도 같은 금액을 빼야 공정한 비교가 됩니다
+    const net = profit - (draw || 0);
+    const end = Math.round(net * years * 12 + dep);
+    return { label, rate, rev, profit, net, payback, end, vsStock: end - stock };
+  });
+  return { base, invest, init, dep, stock, years, draw, rows, anchored: s.anchorRevenue != null };
+}
+
+/* 인구 감소를 반영한 7년 경로 — 주 수요층이 줄면 매출도 같은 속도로 줄어든다고 봅니다 */
+function decayPath(s, c, startRev){
+  const rate = s.popDecay;                    // 연 감소율 (%) — 음수로 입력
+  if(rate == null || !startRev) return null;
+  const years = INV_RULE.years;
+  const dep = s.owner ? 0 : (s.deposit ?? 0);
+  const k = 1 + (rate / 100);
+  const path = [], profits = [];
+  for(let i = 0; i < years; i++){
+    const rev = Math.round(startRev * Math.pow(k, i));
+    path.push(rev);
+    profits.push(monthlyProfit(rev, c.fixed));
+  }
+  const draw = s.drawMonthly || 0;
+  const end = Math.round(profits.reduce((a,b)=>a + (b - draw) * 12, 0) + dep);
+  return { rate, path, profits, draw, end, lastRev: path[path.length-1], lastProfit: profits[profits.length-1] };
+}
+
+/* 손익분기 월매출 — 주식 수익률과 같아지려면 얼마를 벌어야 하는가 */
+function breakEvenRevenue(s, c){
+  const invest = (s.sim?.invest ?? 0) + (s.premium ?? 0) + (s.owner ? 0 : (s.deposit ?? 0));
+  if(!invest) return null;
+  const years = INV_RULE.years;
+  const target = stockBaseline(invest, INV_RULE.stockRate, years, s.drawMonthly ?? null) - (s.owner ? 0 : (s.deposit ?? 0));
+  const draw = s.drawMonthly || 0;
+  // 사업 쪽 잔액 = (월순익 − 생활비) × 개월 + 보증금 → 주식 잔액과 같아지는 월순익
+  const needProfit = target / (years * 12) + draw;
+  const needRev = (needProfit + c.fixed) / (1 - INV_RULE.varCost);
+  // 필요 순익이 생활비에도 못 미치면 보증금 반환만으로 기준선을 넘는 상황입니다
+  const trivial = needProfit <= draw;
+  return { needProfit: Math.round(needProfit), needRev: Math.round(needRev), trivial, draw,
+           target: Math.round(target + (s.owner ? 0 : (s.deposit ?? 0))) };
+}
+
+/* 투자금 절감 레버 — 초기투자를 줄이면 회수기간이 얼마나 짧아지는가 */
+function investLever(s, c){
+  const sim = calcSim(s, c.fixed);
+  const base = s.anchorRevenue ?? (sim ? sim.revenue : null);
+  const init = s.sim?.invest ?? 0;
+  if(base == null || !init) return null;
+  const profit = monthlyProfit(base, c.fixed);
+  if(profit <= 0) return null;
+  const steps = [0, 0.15, 0.30];     // 절감 없음 / 15% / 30%
+  return steps.map(cut=>{
+    const inv = Math.round(init * (1 - cut)) + (s.premium ?? 0);
+    return { cut, invest: inv, profit, months: Math.ceil(inv / profit),
+             years: +(inv / profit / 12).toFixed(1) };
+  });
+}
+
+/* 연령 구조 — 누가 돈을 낼 것인가 */
+function ageStructure(s){
+  const tot = s.popTotal ?? null;
+  const y = s.pop10, a = s.pop20, old = s.popOld;
+  if(y == null && a == null && old == null) return null;
+  const pct = v => (tot && v != null) ? +(v / tot * 100).toFixed(1) : null;
+  return { total: tot, young: y, adult: a, old,
+           youngPct: pct(y), adultPct: pct(a), oldPct: pct(old) };
+}
+
 function simResultHTML(s,c){
   const r = calcSim(s, c.fixed);
   if(!r) return '<div style="font-size:12.5px;color:var(--sub);margin-top:6px;">좌석 수 · 요금 · 점유율을 입력하면 예상 매출과 손익분기가 계산됩니다.</div>';
@@ -2635,16 +2822,11 @@ let reportSiteId = null;
    선택은 브라우저에 기억되고, 인쇄·PDF·복사에 모두 반영됩니다.
    ═══════════════════════════════════════════════════════════ */
 const RP_SECTIONS = [
-  ['cost',    '1. 임대 조건'],
-  ['market',  '2. 상권 데이터'],
-  ['eval6',   '2-1. 상권·입지 평가'],
-  ['bld',     '3. 건물 평가'],
-  ['demand',  '3-1. 배후 수요'],
-  ['comp',    '4. 경쟁업체 동향'],
-  ['sim',     '5. 수익성'],
-  ['ai',      '6. AI 체크'],
-  ['memo',    '7. 검토자 의견'],
-  ['extra',   '8. 인터뷰·체크리스트']
+  ['cover','표지'],['toc','목차'],
+  ['cost','1. 임대 조건'],['band','2. 환산 시뮬레이션'],['market','3. 상권 데이터'],['eval6','3-1. 상권·입지 평가'],
+  ['bld','4. 건물 평가'],['demand','4-1. 배후 수요'],['comp','5. 경쟁업체 동향'],
+  ['sim','6. 수익성'],['ai','6-1. AI 체크'],['agenda','7. 미팅 아젠다'],['memo','8. 검토자 의견'],
+  ['extra','9. 인터뷰·체크리스트'],['appendix','부록 A'],['appendixB','부록 B']
 ];
 let rpOff = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('rp-off')||'[]')); }catch(e){ return new Set(); } })();
 function rpIsOn(k){ return !rpOff.has(k); }
@@ -2720,7 +2902,9 @@ function rpEditToggle(){
     rpEditing = true;
     body.classList.add('rp-editing');
     // 표 칸·문단·제목을 하나씩 고칠 수 있게 엽니다 (구조는 못 바꾸도록 칸 단위)
-    body.querySelectorAll('.rp-block td, .rp-block th, .rp-block p, .rp-sec, .rp-title, .rp-meta, .ai-sig, .bld-item span, .vbox .v')
+    body.querySelectorAll('.rp-block td, .rp-block th, .rp-block p, .rp-sec, .rp-title, .rp-meta, .ai-sig, .bld-item span, .vbox .v, '
+                        + '.rp-cover h1, .rp-cover .sub, .rp-cover .spec, .rp-kpi .box .v, .rp-kpi .box .n, .rp-oneline, '
+                        + '.rp-toc li, .rp-agenda .t, .rp-agenda li, .rp-callout, .rp-appendix li, .rp-src')
       .forEach(el=>{ el.setAttribute('contenteditable','true'); el.setAttribute('spellcheck','false'); });
     notify('편집 모드 — 고칠 곳을 눌러 바로 수정하세요.');
   }else{
@@ -2812,6 +2996,307 @@ async function saveReportMemo(id,val){
 }
 function today(){ return new Date().toISOString().slice(0,10); }
 
+/* ═══════════════════════════════════════════════════════════
+   보고서 문서 구성 — 표지 · 목차 · 요약 · 아젠다 · 부록
+   ═══════════════════════════════════════════════════════════ */
+
+/* 표지 */
+function rpCover(s, c){
+  const b = scenarioBand(s, c);
+  const be = breakEvenRevenue(s, c);
+  const dec = b ? decayPath(s, c, b.rows[0].rev) : null;
+  const kpi = [];
+  if(b) kpi.push(['기준 월매출', won(b.base), b.anchored ? esc(s.anchorName||'참고 매장')+' 실매출' : '좌석×요금×점유율 가정']);
+  kpi.push(['총 투자 / 월 고정비', `${won((s.sim?.invest??0)+(s.premium??0)+(s.owner?0:(s.deposit??0)))} / ${won(c.fixed)}`,
+            s.owner ? '건물주 소유 (자가)' : `보증금 ${won(s.deposit)} 포함`]);
+  if(b) kpi.push(['환산 시나리오', `${won(b.rows[0].rev)}~${won(b.rows[b.rows.length-1].rev)}`,
+                  `×${b.rows[0].rate.toFixed(2)}~×${b.rows[b.rows.length-1].rate.toFixed(2)} · 회수 ${b.rows[b.rows.length-1].payback??'—'}~${b.rows[0].payback??'—'}년`]);
+  if(be) kpi.push([`연 ${(INV_RULE.stockRate*100).toFixed(0)}% 주식 대비 손익분기`,
+                   be.trivial ? '보증금으로 상회' : won(be.needRev),
+                   be.trivial ? '보증금 반환만으로 기준선 초과' : `월매출 기준 · 월순익 ${won(be.needProfit)}`]);
+  else   kpi.push(['종합 점수', `${c.total}점 · ${c.rank}등급`, c.verdict]);
+
+  // 한 줄 요약
+  const lines = [];
+  if(b){
+    const lo = b.rows[0], hi = b.rows[b.rows.length-1];
+    lines.push(`<b>한 줄 요약</b> ${b.anchored?`${esc(s.anchorName||'참고 매장')} 실매출(월 ${won(b.base)})을 `:'가정 월매출 '}이 후보지에 환산(×${lo.rate.toFixed(2)}~×${hi.rate.toFixed(2)})하면 월매출 <b>${won(lo.rev)}~${won(hi.rev)}</b>, 회수 <b>${hi.payback??'—'}~${lo.payback??'—'}년</b>, ${b.years}년 잔액 <b>${lo.end!=null?won(lo.end):'—'}~${hi.end!=null?won(hi.end):'—'}</b>이 계산된다.`);
+    if(be) lines.push(be.trivial
+      ? `같은 자금을 연 ${(INV_RULE.stockRate*100).toFixed(0)}%로 굴리면서 매월 ${won(b.draw)}씩 빼 쓰면 ${b.years}년 후 ${won(b.stock)}밖에 남지 않아, 돌려받는 보증금 ${won(b.dep)}만으로도 그 선을 넘는다. 생활비 인출액이 운용 자금에 비해 커서 주식 비교는 변별력이 없다 — 회수기간과 월순익으로 판단해야 한다.`
+      : `같은 자금을 연 ${(INV_RULE.stockRate*100).toFixed(0)}%로 굴리면 ${b.years}년 후 ${won(b.stock)}${b.draw?`(매월 ${won(b.draw)} 인출 기준, 사업 쪽도 동일 차감)`:''}이므로, <b>월매출 ${won(be.needRev)}</b>을 넘겨야 투자가 유리해진다.`);
+    if(dec) lines.push(`주 수요층이 연 ${dec.rate}%로 줄어드는 추세를 반영하면 ${b.years}년차 월매출 <b>${won(dec.lastRev)}</b>, 잔액 <b>${won(dec.end)}</b>으로 ${b.stock>dec.end?`주식 대비 <b style="color:var(--red);">${won(dec.end-b.stock)} 열위</b>`:`주식 대비 <b style="color:var(--green);">+${won(dec.end-b.stock)} 우위</b>`}가 된다.`);
+  }
+  const dmd = demandCheck(s).filter(r=>r.v != null);
+  const fail = dmd.filter(r=>!r.ok);
+  if(fail.length) lines.push(`<b>검증 필요</b> 합격 기준 ${dmd.length}개 중 <b>${fail.length}개 미달</b> — ${fail.map(r=>esc(r.label)).join(' · ')}.`);
+  const ag = ageStructure(s);
+  if(ag && ag.oldPct != null && ag.oldPct >= 30)
+    lines.push(`60세 이상이 <b>${ag.oldPct}%</b>로 높아 유료 전환이 쉽지 않은 구조다.${s.libDist!=null?` 무료 ${esc(s.libName||'공공도서관')}이 ${s.libDist}m 거리에 있어 가격이 아닌 <b>시간·좌석·편의</b>로 차별화해야 한다.`:''}`);
+
+  return `<div class="rp-cover">
+    <div class="lead">FINAL REVIEW · ${today()}</div>
+    <h1>${esc(s.name)}<br>투자 검토 보고서</h1>
+    ${s.anchorName?`<div class="sub">${esc(s.anchorName)} 실매출 기반 환산 · 성인 수요·인구 추세 반영</div>`:''}
+    <div class="spec">${esc(s.addr||'주소 미입력')}${s.floor?` · 지상 ${s.floor}층`:''}${s.area?` · 전용 ${s.area}평`:''}${s.sim?.seats?`(${s.sim.seats}석)`:''}${s.premium?` · 권리금 ${won(s.premium)}`:' · 무권리금'} · 보증금 ${won(s.deposit)} / 월세 ${won(s.rent)} + 관리 ${won(s.mgmt??0)}</div>
+    <div class="rp-kpi">
+      ${kpi.map(([k,v,n])=>`<div class="box"><div class="k">${k}</div><div class="v${String(v).length>11?' long':''}">${v}</div><div class="n">${n}</div></div>`).join('')}
+    </div>
+    ${lines.length?`<div class="rp-oneline">${lines.join('<br>')}</div>`:''}
+    ${s.ban?`<div class="ban-banner" style="margin-top:12px;">🚫 입점 불가 — 자사 체인 상권보호<small>${esc(s.ban.name)}${s.ban.dist!=null?` (약 ${s.ban.dist}m)`:''} 지점이 반경 400m 이내에 확인됨.</small></div>`:''}
+    <table class="rp-meta-table">
+      <tr><td>작성 기준일</td><td>${today()} (KST)</td></tr>
+      <tr><td>데이터 기준</td><td>${rpSourceLine(s)}</td></tr>
+      <tr><td>용도</td><td>현장 미팅 검토 자료 — 투자 권유 아님 · 수치는 추정을 포함</td></tr>
+      <tr><td>문서 구성</td><td>본문 ${rpSectionCount(s,c)}개 장 + 부록 A(가정·한계) · 부록 B(데이터 출처)</td></tr>
+    </table>
+  </div>`;
+}
+
+function rpSourceLine(s){
+  const out = [];
+  if(s.anchorName) out.push(`참고 운영 사례(${esc(s.anchorName)} 실매출)`);
+  if(s.pop10!=null||s.popTotal!=null) out.push('행정안전부 주민등록 인구통계');
+  if(s.hs!=null||s.students!=null) out.push('학교알리미');
+  if(s.compRev!=null) out.push('카드 결제 기반 매출 추정');
+  if(s.distSubway!=null||s.libDist!=null) out.push('공개 지도');
+  out.push(`현장 조사(${today()})`);
+  return out.join(' · ');
+}
+function rpSectionCount(s,c){
+  let n = 2;                               // 임대조건 + 상권데이터
+  if(scenarioBand(s,c)) n++;
+  if(demandCheck(s).some(r=>r.v!=null)) n++;
+  if(competitorRows(s).length) n++;
+  n++;                                      // 아젠다
+  return n;
+}
+
+/* 2. 환산 시뮬레이션 — 실매출을 이 후보지에 옮겨 담는 장 */
+function rpBandSection(s, c){
+  const b = scenarioBand(s, c);
+  if(!b) return '';
+  const be = breakEvenRevenue(s, c);
+  const lever = investLever(s, c);
+  const dec = decayPath(s, c, b.rows[0].rev);
+  const pct = (INV_RULE.stockRate*100).toFixed(0);
+
+  return `<div class="rp-block${rpIsOn('band')?'':' off'}" data-sec="band">
+    <div class="rp-sec">2. 환산 시뮬레이션 — 이 자리에서 얼마가 남는가</div>
+
+    <p style="font-size:12.5px;line-height:1.75;">
+      ${b.anchored
+        ? `기준은 실제로 운영 중인 <b>${esc(s.anchorName||'참고 매장')}</b>의 월평균 매출 <b>${won(b.base)}</b>입니다.${s.anchorNote?` (${esc(s.anchorNote)})`:''} 입지·층·배후 수요가 다르므로 환산율을 네 단계로 나눠 적용했습니다.`
+        : `실매출 기준점이 없어 <b>좌석 ${s.sim?.seats??'—'}석 × 월 ${s.sim?.fee??'—'}만원 × 점유율 ${s.sim?.occ??'—'}%</b> 가정으로 월매출 <b>${won(b.base)}</b>을 잡았습니다. 이 값 자체가 중립 시나리오이므로 ×0.70~×1.20으로 좌우를 폈습니다. 실제 운영 중인 매장의 매출을 '실매출 기준점'에 넣으면 추정이 아니라 실적에서 출발하게 됩니다.`}
+    </p>
+
+    <table class="mini">
+      <tr><th style="text-align:left;">시나리오</th><th class="num">환산율</th><th class="num">월매출</th><th class="num">월순익</th>${b.draw?`<th class="num">생활비 차감 후</th>`:''}<th class="num">회수기간</th><th class="num">${b.years}년 잔액</th></tr>
+      ${b.rows.map(r=>`<tr>
+        <td>${esc(r.label)}</td>
+        <td class="num">×${r.rate.toFixed(2)}</td>
+        <td class="num">${won(r.rev)}</td>
+        <td class="num"${r.profit<0?' style="color:var(--red);"':''}>${r.profit<0?'-':''}${won(Math.abs(r.profit))}</td>
+        ${b.draw?`<td class="num"${r.net<0?' style="color:var(--red);"':''}>${r.net<0?'-':''}${won(Math.abs(r.net))}</td>`:''}
+        <td class="num">${r.payback!=null?r.payback+'년':'회수 불가'}</td>
+        <td class="num">${r.end!=null?won(r.end):'—'}</td>
+      </tr>`).join('')}
+    </table>
+
+    <div class="rp-callout">
+      <b>표 읽는 법</b><br>
+      <b>환산율</b>은 기준 매장 대비 이 자리가 낼 수 있는 매출의 비율입니다. 보수적으로 볼수록 낮은 쪽을 봅니다.<br>
+      <b>월순익</b>은 월매출에서 변동비 ${(INV_RULE.varCost*100).toFixed(1)}%와 월 고정비 ${won(c.fixed)}을 뺀 금액입니다. 세금·대출이자·감가상각은 빠져 있습니다.<br>
+      <b>회수기간</b>은 보증금을 뺀 실투자 ${won(b.init)}을 월순익으로 나눈 값입니다. 보증금은 계약 종료 시 돌려받으므로 회수 대상에서 제외했고, 생활비 인출 전 기준입니다.<br>
+      <b>${b.years}년 잔액</b>은 ${b.draw?`월순익에서 생활비 ${won(b.draw)}을 뺀 금액을 ${b.years}년 쌓고 보증금을 더한 값입니다. 아래 주식 기준선도 같은 금액을 매월 빼므로, 두 숫자는 같은 조건에서 비교됩니다.`:`월순익을 ${b.years}년 쌓고 보증금을 더한 금액입니다.`} 재투자 수익은 반영하지 않았습니다.
+    </div>
+
+    <div class="rp-sec" style="margin-top:14px;">2-1. 기회비용 — 그냥 돈을 굴렸다면</div>
+    <table class="mini">
+      <tr><td>이 사업에 묶이는 총자금</td><td class="num">${won(b.invest)}</td></tr>
+      <tr><td>연 ${pct}% 월 복리로 ${b.years}년 운용${b.draw?` (매월 ${won(b.draw)} 인출)`:''}</td><td class="num">${won(b.stock)}</td></tr>
+      ${be?`<tr class="total"><td>이를 넘기 위해 필요한 월매출</td><td class="num">${be.trivial?'—':won(be.needRev)}</td></tr>`:''}
+    </table>
+    <p style="font-size:12.5px;line-height:1.75;margin-top:5px;">
+      ${be && be.trivial ? `매월 ${won(b.draw)}씩 빼 쓰면 주식 쪽은 ${b.years}년 뒤 ${won(b.stock)}밖에 남지 않습니다. 계약 종료 시 돌려받는 보증금 ${won(b.dep)}만으로도 이 선을 넘기 때문에, 이 조건에서는 주식 비교가 판단 기준이 되지 못합니다. <b>회수기간과 월순익</b>으로 보셔야 합니다. 생활비 인출액을 줄여 잡으면 비교가 다시 유효해집니다.` : be ? `같은 돈을 ${b.draw?`연 ${pct}%로 굴리면서 매월 ${won(b.draw)}씩 생활비로 빼 쓰면`:`연 ${pct}%로 굴리면`} ${b.years}년 뒤 <b>${won(b.stock)}</b>이 남습니다.${b.draw?` 스터디카페 쪽도 같은 생활비를 빼고 계산했으므로 두 숫자는 같은 조건입니다.`:''} 이를 넘으려면 <b>월매출 ${won(be.needRev)}</b>(월순익 ${won(be.needProfit)}) 이상이 필요합니다. ${
+        (()=>{ const ok = b.rows.filter(r=>r.rev >= be.needRev);
+          if(!ok.length) return `제시한 네 시나리오 모두 이 선에 닿지 못합니다.`;
+          if(ok.length === b.rows.length) return `네 시나리오 모두 이 선을 넘습니다.`;
+          return `<b>${ok.map(r=>esc(r.label)).join('·')}</b> 시나리오에서만 이 선을 넘습니다.`; })()
+      }` : ''}
+    </p>
+
+    ${lever && lever.length>1 ? `
+    <div class="rp-sec" style="margin-top:14px;">2-2. 투자금을 줄이면 — 회수가 얼마나 빨라지는가</div>
+    <table class="mini">
+      <tr><th style="text-align:left;">절감 폭</th><th class="num">초기 투자</th><th class="num">월순익</th><th class="num">회수기간</th></tr>
+      ${lever.map(L=>`<tr><td>${L.cut===0?'현행':Math.round(L.cut*100)+'% 절감'}</td><td class="num">${won(L.invest)}</td><td class="num">${won(L.profit)}</td><td class="num">${L.years!=null?L.years+'년':'회수 불가'}</td></tr>`).join('')}
+    </table>
+    <p style="font-size:12.5px;color:var(--sub);margin-top:5px;">기존 시설 재활용·공사 범위 조정으로 초기 투자를 줄이면 회수가 ${lever[lever.length-1].years!=null&&lever[0].years!=null?`${(lever[0].years-lever[lever.length-1].years).toFixed(1)}년`:'상당 기간'} 앞당겨집니다.</p>` : ''}
+
+    ${dec ? `
+    <div class="rp-sec" style="margin-top:14px;">2-3. 인구가 줄어든다면 — ${b.years}년 동적 경로</div>
+    <p style="font-size:12.5px;line-height:1.75;">주 수요층이 연 <b>${dec.rate}%</b>씩 줄어드는 추세가 그대로 이어지고, 매출도 같은 속도로 줄어든다고 보는 보수적 시나리오입니다. 요금 인상·물가 상승·성인 수요 확대는 반영하지 않았습니다.</p>
+    <table class="mini">
+      <tr><th style="text-align:left;">연차</th>${dec.path.map((_,i)=>`<th class="num">${i+1}년</th>`).join('')}</tr>
+      <tr><td>월매출</td>${dec.path.map(v=>`<td class="num">${won(v)}</td>`).join('')}</tr>
+      <tr><td>월순익</td>${dec.profits.map(v=>`<td class="num"${v<0?' style="color:var(--red);"':''}>${v<0?'-':''}${won(Math.abs(v))}</td>`).join('')}</tr>
+    </table>
+    <p style="font-size:12.5px;line-height:1.75;margin-top:5px;">
+      ${b.years}년차 월매출은 <b>${won(dec.lastRev)}</b>, 누적 잔액은 <b>${won(dec.end)}</b>입니다.${dec.draw?` (생활비 ${won(dec.draw)} 차감 후)`:''}
+      같은 기간 주식 운용 ${won(b.stock)}과 비교하면 <b style="color:${dec.end>=b.stock?'var(--green)':'var(--red)'};">${dec.end>=b.stock?'+':''}${won(dec.end-b.stock)}</b>입니다.
+    </p>` : ''}
+  </div>`;
+}
+
+/* 목차 — 본문에 실제로 실리는 장만, 본문과 같은 번호로 */
+function rpToc(s, c){
+  const has = k => rpIsOn(k);
+  const items = [];
+  const push = (t, sub)=>items.push({ t, sub: (sub||[]).filter(Boolean) });
+
+  if(has('cost')) push('1. 임대 조건 및 고정비 구조');
+  if(has('band') && scenarioBand(s,c)) push('2. 환산 시뮬레이션 — 이 자리에서 얼마가 남는가', [
+    '2-1. 기회비용 — 그냥 돈을 굴렸다면',
+    s.sim?.invest ? '2-2. 투자금을 줄이면' : null,
+    s.popDecay != null ? '2-3. 인구가 줄어든다면 — 7년 동적 경로' : null
+  ]);
+  if(has('market')) push('3. 상권 데이터', [ has('eval6') && s.locEval && Object.keys(s.locEval).length ? '3-1. 상권·입지 평가 (6대 기준)' : null ]);
+  if(has('bld')) push('4. 건물 평가', [ has('demand') && demandCheck(s).some(r=>r.v!=null) ? '4-1. 배후 수요 · 접근성 합격 기준' : null ]);
+  if(has('comp')) push('5. 경쟁업체 동향');
+  if(has('sim')) push('6. 수익성 시뮬레이션', [ has('ai') && s.aiCheck ? '6-1. AI 체크' : null ]);
+  if(has('agenda')) push('7. 미팅 시 확인할 핵심 아젠다');
+  if(has('memo')) push('8. 검토자 의견');
+  if(has('extra')) push('9. 인터뷰 · 남은 확인 사항');
+  if(has('appendix')) push('부록 A. 가정 · 한계 · 유의사항');
+  if(has('appendixB')) push('부록 B. 데이터 출처');
+
+  return `<div class="rp-toc">
+    <h2>목차</h2>
+    <ol>${items.map(it=>`<li><b>${esc(it.t)}</b></li>${it.sub.map(x=>`<li class="sub">${esc(x)}</li>`).join('')}`).join('')}</ol>
+  </div>`;
+}
+
+/* 미팅 아젠다 — 미달 항목과 미확인 항목에서 자동으로 뽑습니다 */
+function rpAgenda(s, c){
+  const items = [];
+  const b = scenarioBand(s, c);
+  const be = breakEvenRevenue(s, c);
+  const dec = b ? decayPath(s, c, b.rows[0].rev) : null;
+  const dmd = demandCheck(s).filter(r=>r.v != null);
+  const fail = dmd.filter(r=>!r.ok);
+  const ag = ageStructure(s);
+
+  if(ag && ((ag.oldPct != null && ag.oldPct >= 30) || (ag.youngPct != null && ag.youngPct <= 20))){
+    items.push({ t:'수요층 검증 — 실제로 결제할 고객군은 누구인가', q:[
+      ag.youngPct!=null?`주 수요층(10~29세)이 ${ag.youngPct}%로 얇습니다. 이 비중으로 목표 매출이 가능한지 확인하고자 합니다.`:null,
+      ag.oldPct!=null?`60세 이상이 ${ag.oldPct}%입니다. 이 연령대가 유료 결제로 이어질 근거를 듣고 싶습니다.`:null,
+      s.libDist!=null?`무료 ${esc(s.libName||'공공도서관')}이 ${s.libDist}m 거리입니다. 유료로 선택될 이유가 무엇인지 함께 정리하고 싶습니다.`:null,
+      ag.adult!=null?`30~59세 ${ag.adult.toLocaleString()}명 중 비상주 오피스·야간·자격증 수요가 어느 정도인지 현장 의견을 듣고자 합니다.`:null
+    ].filter(Boolean) });
+  }
+  if(b && b.anchored){
+    items.push({ t:`${esc(s.anchorName||'참고 매장')} 대비 적정 환산율`, q:[
+      `본 보고서는 ×${b.rows[0].rate.toFixed(2)}(${won(b.rows[0].rev)})~×${b.rows[b.rows.length-1].rate.toFixed(2)}(${won(b.rows[b.rows.length-1].rev)}) 시나리오를 제시했습니다. 현장에서 보시기에 적정 환산율과 그 근거를 듣고 싶습니다.`,
+      `환산율에 따라 회수 기간이 ${b.rows[b.rows.length-1].payback??'—'}~${b.rows[0].payback??'—'}년으로 달라지므로, 합의된 환산율을 기준으로 최종 판단을 정리하겠습니다.`,
+      s.anchorNote?`참고 매장 조건(${esc(s.anchorNote)})과 이 후보지의 차이를 어떻게 반영할지 함께 보고 싶습니다.`:null
+    ].filter(Boolean) });
+  }
+  if(fail.length){
+    items.push({ t:`기준 미달 ${fail.length}개 항목의 보완 가능성`, q:
+      fail.map(r=>{
+        const want = r.min != null ? `${r.min.toLocaleString()}${r.unit} 이상` : `${r.max.toLocaleString()}${r.unit} 이하`;
+        return `${esc(r.label)} ${r.v.toLocaleString()}${r.unit} (기준 ${want}) — 다른 강점이 이를 보완하는지 확인하고자 합니다.`;
+      }) });
+  }
+  if(be && b){
+    items.push({ t:'기회비용 대비 투자 타당성', q:[
+      `같은 자금 ${won(b.invest)}을 연 ${(INV_RULE.stockRate*100).toFixed(0)}%로 굴리면 ${b.years}년 후 ${won(b.stock)}${b.draw?` (매월 ${won(b.draw)} 인출 기준)`:''}입니다.`,
+      be.trivial ? `인출액이 운용 자금에 비해 커서 주식 비교로는 변별이 어렵습니다. 회수기간 ${b.rows[0].payback??'—'}~${b.rows[b.rows.length-1].payback??'—'}년과 월순익을 기준으로 보셔야 합니다.`
+                  : `이를 넘으려면 월매출 ${won(be.needRev)} 이상이 필요합니다. 현장에서 이 수준이 현실적인지 의견을 듣고 싶습니다.`,
+      dec?`인구 추세(연 ${dec.rate}%)를 반영하면 ${b.years}년 잔액이 ${won(dec.end)}으로 ${dec.end<b.stock?'주식 대비 열위':'주식 대비 우위'}가 됩니다. 이 시나리오도 함께 봐야 합니다.`:null
+    ].filter(Boolean) });
+  }
+  const lever = investLever(s, c);
+  if(lever && lever.length > 1){
+    items.push({ t:'초기 투자비 절감 여지', q:[
+      `초기 투자 ${won(lever[0].invest)} 기준 회수 ${lever[0].years}년입니다.`,
+      `${Math.round(lever[1].cut*100)}% 절감 시 ${lever[1].years}년, ${Math.round(lever[2].cut*100)}% 절감 시 ${lever[2].years}년으로 줄어듭니다. 기존 시설 재활용·공사 범위 조정으로 어디까지 가능한지 논의하고 싶습니다.`
+    ] });
+  }
+  const unchecked = CHECKLIST.filter((t,i)=>!(s.checks||[])[i]);
+  if(unchecked.length){
+    items.push({ t:`현장에서 확인할 체크리스트 (${unchecked.length}건 미완료)`,
+      q: unchecked.slice(0,6).map(t=>esc(t)) });
+  }
+  if(!items.length) return '';
+
+  return `<div class="rp-block${rpIsOn('agenda')?'':' off'}" data-sec="agenda">
+    <div class="rp-sec">7. 미팅 시 확인할 핵심 아젠다</div>
+    ${b?`<div class="rp-callout"><b>핵심 결론</b> ${
+      (()=>{ const lo=b.rows[0];
+        if(dec && dec.end < b.stock) return `인구 추세를 반영하면 ${b.years}년 잔액이 ${won(dec.end)}으로 같은 자금의 주식 운용(${won(b.stock)})보다 낮습니다. 아래 아젠다 1의 답을 먼저 확인한 뒤 투자 여부를 판단합니다.`;
+        if(lo.vsStock != null && lo.vsStock < 0) return `가장 보수적인 시나리오(${won(lo.rev)})에서는 주식 대비 ${won(Math.abs(lo.vsStock))} 열위입니다. 환산율을 어디로 잡느냐가 판단을 가릅니다.`;
+        return `시나리오 전 구간에서 주식 대비 우위가 나옵니다. 다만 아래 아젠다의 전제가 성립하는지 현장 확인이 필요합니다.`;
+      })()
+    }</div>`:''}
+    ${items.map((it,i)=>`<div class="rp-agenda">
+      <div class="t">아젠다 ${i+1}. ${it.t}</div>
+      <ul>${it.q.map(q=>`<li>${q}</li>`).join('')}</ul>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* 부록 A — 가정·한계. 미입력 항목을 자동으로 모아 "확인 필요"로 적습니다. */
+function rpAppendixA(s, c){
+  const notes = [];
+  const b = scenarioBand(s, c);
+  if(b && b.anchored) notes.push(`<b>참고 운영 사례의 이전 가능성:</b> ${esc(s.anchorName||'참고 매장')}${s.anchorNote?`(${esc(s.anchorNote)})`:''}의 실매출을 기준으로 삼았습니다. 입지·층·상권이 다르므로 환산율(×${b.rows[0].rate.toFixed(2)}~×${b.rows[b.rows.length-1].rate.toFixed(2)})로 조정해 적용했습니다.`);
+  else if(b) notes.push(`<b>매출 가정:</b> 실매출 기준점이 없어 좌석 수 × 요금 × 점유율 가정으로 월매출 ${won(b.base)}을 산출했습니다. 실제 운영 매장의 매출로 교체하면 정확도가 올라갑니다.`);
+  notes.push(`<b>비용 가정:</b> 변동비 ${(INV_RULE.varCost*100).toFixed(1)}%(카드·결제·플랫폼 수수료 등), 월 고정비 ${won(c.fixed)}(월세 ${won(s.rent)} + 관리 ${won(s.mgmt??0)}${s.etc?` + 기타 ${won(s.etc)}`:''}). 세금·대출이자·감가상각·원상복구비는 제외했습니다.`);
+  if(b) notes.push(`<b>기회비용 기준선:</b> 총자금 ${won(b.invest)}을 연 ${(INV_RULE.stockRate*100).toFixed(1)}%로 월 복리 운용${b.draw?`하며 매월 ${won(b.draw)}을 인출`:''}할 때 ${b.years}년 후 잔액 ${won(b.stock)}입니다. 세금·거래비용은 제외했고, 연 ${(INV_RULE.stockRate*100).toFixed(1)}%가 ${b.years}년간 일정하다고 가정했습니다.${b.draw?` 사업 쪽 ${b.years}년 잔액에서도 같은 생활비 ${won(b.draw)}을 매월 차감해 같은 조건으로 비교했습니다.`:` 사업 쪽 잔액은 순익을 전액 적립한 값이므로, 생활비를 빼 쓸 계획이라면 '매월 생활비 인출' 항목에 그 금액을 넣어야 비교가 맞습니다.`}`);
+  if(s.popDecay != null) notes.push(`<b>동적 시뮬레이션:</b> 주 수요층 감소율 연 ${s.popDecay}%가 ${INV_RULE.years}년간 그대로 이어진다고 가정했습니다. 매출 전체가 같은 속도로 감소한다고 보는 보수적 시나리오이며, 요금 인상·물가 상승·성인 수요 확대는 반영하지 않았습니다.`);
+  if(s.pop10!=null||s.popTotal!=null) notes.push(`<b>인구 통계:</b> 행정안전부 주민등록 인구통계 기준입니다. 아파트 단지별 연령 구성은 공개 통계가 없어 행정동 연령 구조로 대신했습니다.`);
+  if(competitorRows(s).some(r=>r.occ==null)) notes.push(`<b>경쟁점 요금·가동률:</b> 인근 매장의 실제 요금·좌석 수·가동률은 공개 자료로 확인되지 않아 현장 실사가 필요합니다.`);
+  if(s.area==null||s.sim?.seats==null) notes.push(`<b>면적·좌석:</b> 정확한 실사용 면적과 좌석 배치는 현장 제보·공개 호가 기준이며, 계약 전 건축물대장·임대차계약서로 확인이 필요합니다.`);
+  if(s.libDist != null) notes.push(`<b>무료 학습공간:</b> ${esc(s.libName||'공공도서관')} ${s.libDist}m${s.libHours?`(${esc(s.libHours)})`:''}는 공개 정보 기준입니다. 좌석 수·대기 상황은 현장 확인이 필요합니다.`);
+
+  // 미입력 항목을 한계로 모읍니다
+  const miss = [];
+  const M = [[s.hs,'고등학교 수'],[s.academy,'학원 수'],[s.students,'학생 수'],[s.comp,'경쟁 매장 수'],
+             [s.closed,'최근 3년 폐업 수'],[s.avgyears,'평균 운영기간'],[s.pop10,'10~29세 인구'],
+             [s.apt,'아파트 세대수'],[s.compRev,'경쟁사 평균 매출'],[s.distSubway,'지하철역 거리'],
+             [s.popTotal,'총인구'],[s.libDist,'무료 학습공간 거리']];
+  M.forEach(([v,label])=>{ if(v==null) miss.push(label); });
+  const bldMiss = BLD_ITEMS.filter(it=>!(s.bld||{})[it.key]).length;
+  if(miss.length) notes.push(`<b>미확인 항목(${miss.length}건):</b> ${miss.join(' · ')} — 채울수록 판정이 정확해집니다.`);
+  if(bldMiss) notes.push(`<b>건물 평가 미확인:</b> ${bldMiss}개 항목이 미확인 상태로 중간값이 적용됐습니다. 현장 실사 후 갱신이 필요합니다.`);
+
+  return `<div class="rp-block${rpIsOn('appendix')?'':' off'}" data-sec="appendix">
+    <div class="rp-sec">부록 A. 가정 · 한계 · 유의사항</div>
+    <div class="rp-appendix"><ol>${notes.map(n=>`<li>${n}</li>`).join('')}</ol></div>
+  </div>`;
+}
+
+/* 부록 B — 데이터 출처 */
+function rpAppendixB(s){
+  const src = [];
+  if(s.anchorName) src.push(`참고 운영 사례(${esc(s.anchorName)}) 월별 POS 순매출 — 내부 자료`);
+  if(s.pop10!=null||s.popTotal!=null) src.push('행정안전부 주민등록 인구통계(행정동별 연령별 인구현황): jumin.mois.go.kr');
+  if(s.apt!=null) src.push('국토교통부 공동주택 단지정보 / 부동산 플랫폼 세대수 자료');
+  if(s.hs!=null||s.students!=null) src.push('학교알리미 학생 수 통계: schoolinfo.go.kr');
+  if(s.academy!=null) src.push('공공데이터 학원·교습소 현황');
+  if(s.compRev!=null) src.push('카드 결제 기반 매출 추정 자료');
+  if(s.distSubway!=null||s.distCore!=null) src.push('공개 지도 서비스 직선거리 측정');
+  if(s.libDist!=null) src.push(`${esc(s.libName||'공공도서관')} 운영시간·위치: 기관 공개 정보`);
+  if(competitorRows(s).length) src.push(`경쟁 매장 현황 — 앤딩 자체 현장 조사 DB (${today()} 기준)`);
+  src.push(`임대 조건·건물 상태 — 현장 조사 및 중개사 제공 자료(${s.listedAt||today()})`);
+
+  return `<div class="rp-block${rpIsOn('appendix')?'':' off'}" data-sec="appendixB">
+    <div class="rp-sec">부록 B. 데이터 출처</div>
+    <div class="rp-src">${src.map(x=>`• ${x}`).join('<br>')}</div>
+  </div>`;
+}
+
 function reportParts(s,c,forPdf){
   const b = s.bld || {};
   const bldRows = BLD_ITEMS.map(it=>{
@@ -2822,6 +3307,8 @@ function reportParts(s,c,forPdf){
   const remaining = CHECKLIST.filter((t,i)=>!(s.checks||[])[i]);
 
   const part1 = `
+    <div class="rp-block${rpIsOn('cover')?'':' off'}" data-sec="cover">${rpCover(s,c)}</div>
+    <div class="rp-block${rpIsOn('toc')?'':' off'}" data-sec="toc">${rpToc(s,c)}</div>
     <div class="rp-head">
       <div class="rp-eyebrow">스터디카페 창업 후보지 검토 보고서</div>
       <div class="rp-title">${esc(s.name)}</div>
@@ -2853,8 +3340,10 @@ function reportParts(s,c,forPdf){
       ${s.nego==='yes'?' · 월세 협상 가능':s.nego==='no'?' · 월세 협상 불가':''}
     </p></div>
 
+    ${rpBandSection(s,c)}
+
     <div class="rp-block${rpIsOn('market')?'':' off'}" data-sec="market">
-    <div class="rp-sec">2. 상권 데이터 (반경 약 500m)</div>
+    <div class="rp-sec">3. 상권 데이터 (반경 약 500m)</div>
     <table class="mini">
       <tr><td>고등학교</td><td class="num">${s.hs??'미확인'}곳</td></tr>
       <tr><td>중학교</td><td class="num">${s.ms??'미확인'}곳</td></tr>
@@ -2881,7 +3370,7 @@ function reportParts(s,c,forPdf){
           ? '<b style="color:#1E9E6A">충족</b>'
           : '<b style="color:#CE4A36">미달</b>';
       };
-      return `<div class="rp-block${rpIsOn('eval6')?'':' off'}" data-sec="eval6"><div class="rp-sec">2-1. 상권·입지 평가 (6대 기준)</div>
+      return `<div class="rp-block${rpIsOn('eval6')?'':' off'}" data-sec="eval6"><div class="rp-sec">3-1. 상권·입지 평가 (6대 기준)</div>
       <table class="mini">
         <tr><th colspan="3" style="text-align:left;color:var(--indigo);font-weight:700;">상권</th></tr>
         <tr><td>안정적 주거상권 — 10대 인구</td><td class="num">${val('pop_teen','명')}</td><td class="num" style="width:60px;">${jd('pop_teen')}</td></tr>
@@ -2903,7 +3392,7 @@ function reportParts(s,c,forPdf){
     })()}
 
     <div class="rp-block${rpIsOn('bld')?'':' off'}" data-sec="bld">
-    <div class="rp-sec">3. 건물 평가 (${c.bldScore}/100)</div>
+    <div class="rp-sec">4. 건물 평가 (${c.bldScore}/100)</div>
     <div class="bld-grid">${bldRows}</div>
     <p style="color:var(--sub);font-size:12.5px;margin-top:5px;">엘리베이터 ${s.elev==='y'?'있음':'없음'} · 주차 ${s.park==='y'?'가능':'불가'} · 24시간 운영 ${s.h24==='y'?'가능':s.h24==='n'?'불가':'미확인'}</p></div>
 
@@ -2911,7 +3400,7 @@ function reportParts(s,c,forPdf){
       const rows = demandCheck(s).filter(r=>r.v != null);
       if(!rows.length) return '';
       const fail = rows.filter(r=>!r.ok).length;
-      return `<div class="rp-block${rpIsOn('demand')?'':' off'}" data-sec="demand"><div class="rp-sec">3-1. 배후 수요 · 접근성 합격 기준</div>
+      return `<div class="rp-block${rpIsOn('demand')?'':' off'}" data-sec="demand"><div class="rp-sec">4-1. 배후 수요 · 접근성 합격 기준</div>
         <table class="mini">
           <tr><th>항목</th><th class="num">측정값</th><th class="num">기준</th><th class="num">판정</th></tr>
           ${rows.map(r=>{
@@ -2929,7 +3418,7 @@ function reportParts(s,c,forPdf){
     })()}
 
     <div class="rp-block${rpIsOn('comp')?'':' off'}" data-sec="comp">
-    <div class="rp-sec">4. 경쟁업체 동향 (점유율 높은 순)</div>
+    <div class="rp-sec">5. 경쟁업체 동향 (점유율 높은 순)</div>
     ${(()=>{
       const rows = competitorRows(s);
       if(!rows.length) return '<p style="color:var(--sub);">기록된 경쟁업체 없음</p>';
@@ -2974,7 +3463,7 @@ function reportParts(s,c,forPdf){
   const part2 = `
     ${forPdf?`<div class="rp-head" style="padding-bottom:10px;margin-bottom:14px;"><div class="rp-eyebrow">스터디카페 창업 후보지 검토 보고서</div><div class="rp-meta"><b style="color:var(--ink);">${esc(s.name)}</b> &nbsp;|&nbsp; 작성일 ${today()}</div></div>`:''}
     <div class="rp-block${rpIsOn('sim')?'':' off'}" data-sec="sim">
-    <div class="rp-sec">5. 수익성 시뮬레이션</div>
+    <div class="rp-sec">6. 수익성 시뮬레이션</div>
     ${(()=>{ const r = calcSim(s,c.fixed); return r ? `<table class="mini">
       <tr><td>가정: 좌석 ${r.seats}석 × 월 ${s.sim.fee}만원 × 점유율 ${s.sim.occ}%</td><td class="num"></td></tr>
       <tr><td>예상 월매출</td><td class="num">${won(r.revenue)}</td></tr>
@@ -2986,24 +3475,29 @@ function reportParts(s,c,forPdf){
     </div>
 
     <div class="rp-block${rpIsOn('ai')?'':' off'}" data-sec="ai">
-    <div class="rp-sec">6. AI 체크 — 주의해서 봐야 할 신호</div>
+    <div class="rp-sec">6-1. AI 체크 — 주의해서 봐야 할 신호</div>
     ${s.aiCheck && s.aiCheck.signals && s.aiCheck.signals.length
       ? s.aiCheck.signals.map(g=>`<div class="ai-sig ${g.type==='warn'?'warn':'good'}">${g.type==='warn'?'⚠️':'💡'} ${esc(g.text)}</div>`).join('') + `<p style="color:var(--sub);font-size:12px;">${esc(s.aiCheck.date)} 자동 조사 · 웹검색 기반 추정</p>`
       : '<p style="color:var(--sub);">AI 자동 조사 기록 없음 — 수정 화면에서 "주소로 자동 조사"를 실행하면 채워집니다.</p>'}
     </div>
 
     <div class="rp-block${rpIsOn('memo')?'':' off'}" data-sec="memo">
-    <div class="rp-sec">7. 검토자 의견 (추가 확인·수정 사항)</div>
+    <div class="rp-sec">8. 검토자 의견 (추가 확인·수정 사항)</div>
     ${memoBlock}
     </div>
 
     <div class="rp-block${rpIsOn('extra')?'':' off'}" data-sec="extra">
-    ${(s.interviews||[]).length ? `<div class="rp-sec">8. 학생 인터뷰 요약 (${s.interviews.length}건)</div>
+    ${(s.interviews||[]).length ? `<div class="rp-sec">9. 학생 인터뷰 요약 (${s.interviews.length}건)</div>
       ${s.interviews.map(iv=>`<p>• <b>${esc(iv.who)||'응답자'}</b>${iv.q4?` — 중요 요소: ${esc(iv.q4)}`:''}${iv.q3?` / 통학 허용: ${esc(iv.q3)}`:''}${iv.q5?` / 기대: ${esc(iv.q5)}`:''}</p>`).join('')}` : ''}
 
     ${remaining.length ? `<div class="rp-sec">남은 확인 사항 (체크리스트 미완료 ${remaining.length}건)</div>
       ${remaining.map(t=>`<p>☐ ${t}</p>`).join('')}` : '<div class="rp-sec">체크리스트</div><p>✅ 전체 항목 확인 완료</p>'}
     </div>
+
+    ${rpAgenda(s,c)}
+    <div class="page-break"></div>
+    ${rpAppendixA(s,c)}
+    ${rpAppendixB(s)}
 
     <div class="rp-footer">본 보고서의 상권 데이터와 AI 체크는 웹검색·직접 조사 기반 추정치를 포함하며, 계약 전 현장 실사와 공부서류 확인이 필요합니다.</div>
   `;
@@ -3267,6 +3761,10 @@ function openForm(id){
   toggleOwner();
   set('f_revenue', s?.revenue); set('f_seats', s?.seats); set('f_openYear', s?.openYear);
   set('f_labor', s?.labor); set('f_material', s?.material); set('f_fixture', s?.fixture);
+  set('f_anchorName', s?.anchorName); set('f_anchorRevenue', s?.anchorRevenue);
+  set('f_anchorNote', s?.anchorNote); set('f_drawMonthly', s?.drawMonthly); set('f_popDecay', s?.popDecay);
+  set('f_popTotal', s?.popTotal); set('f_popAdult', s?.popAdult); set('f_popOld', s?.popOld);
+  set('f_libName', s?.libName); set('f_libDist', s?.libDist); set('f_libHours', s?.libHours);
   set('f_pop10', s?.pop10); set('f_pop20', s?.pop20);
   set('f_flow10', s?.flow10); set('f_flow20', s?.flow20);
   set('f_apt', s?.apt); set('f_compRev', s?.compRev);
@@ -3295,9 +3793,12 @@ function closeForm(){
 }
 function formData(){
   const g = fid => document.getElementById(fid).value;
+  // 수익성 가정(좌석·요금·점유율·초기투자)은 상세 화면에서 넣으므로, 편집 중이면 기존 값을 이어받습니다
+  const prev = editingId ? sites.find(x=>x.id===editingId) : null;
   const bld = {};
   BLD_ITEMS.forEach(it=> bld[it.key] = document.getElementById('fb_'+it.key).value);
   return {
+    ...(prev ? { sim: prev.sim, aiCheck: prev.aiCheck, interviews: prev.interviews, checks: prev.checks } : {}),
     name: g('f_name').trim(), addr: g('f_addr').trim(),
     floor: num(g('f_floor')), area: num(g('f_area')),
     owner: !!document.getElementById('f_owner')?.checked,
@@ -3307,6 +3808,10 @@ function formData(){
     premium: num(g('f_premium')), etc: num(g('f_etc')), nego: g('f_nego'),
     revenue: num(g('f_revenue')), seats: num(g('f_seats')), openYear: num(g('f_openYear')),
     labor: num(g('f_labor')), material: num(g('f_material')), fixture: num(g('f_fixture')),
+    anchorName: g('f_anchorName').trim(), anchorRevenue: num(g('f_anchorRevenue')),
+    anchorNote: g('f_anchorNote').trim(), drawMonthly: num(g('f_drawMonthly')), popDecay: num(g('f_popDecay')),
+    popTotal: num(g('f_popTotal')), popAdult: num(g('f_popAdult')), popOld: num(g('f_popOld')),
+    libName: g('f_libName').trim(), libDist: num(g('f_libDist')), libHours: g('f_libHours').trim(),
     pop10: num(g('f_pop10')), pop20: num(g('f_pop20')),
     flow10: num(g('f_flow10')), flow20: num(g('f_flow20')),
     apt: num(g('f_apt')), compRev: num(g('f_compRev')),
@@ -3482,6 +3987,43 @@ function renderDemand(d){
   </div>`;
 }
 
+/* 입력 화면에서 시나리오 밴드를 바로 보여 줍니다 */
+function renderBand(d){
+  const box = document.getElementById('bandBox'); if(!box) return;
+  const c = calc(d);
+  const b = scenarioBand(d, c);
+  if(!b){
+    box.innerHTML = '<div style="font-size:12px;color:var(--sub);">참고 매장 월매출을 넣거나, 아래 수익성에 좌석·요금·점유율을 넣으면 시나리오가 계산됩니다.</div>';
+    return;
+  }
+  const be = breakEvenRevenue(d, c);
+  const dec = decayPath(d, c, b.rows[0].rev);
+  box.innerHTML = `<div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;">
+    <div style="font-size:12.5px;font-weight:700;margin-bottom:7px;">
+      기준 월매출 ${won(b.base)} ${b.anchored?`<span style="color:var(--teal);">· ${esc(d.anchorName||'참고 매장')} 실매출</span>`:'<span style="color:var(--sub);font-weight:400;">· 좌석×요금×점유율 가정</span>'}
+    </div>
+    <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <tr style="color:var(--sub);"><th style="text-align:left;padding:3px 0;">시나리오</th><th style="text-align:right;">월매출</th><th style="text-align:right;">월순익</th><th style="text-align:right;">회수</th><th style="text-align:right;">${b.years}년 잔액</th><th style="text-align:right;">주식 대비</th></tr>
+      ${b.rows.map(r=>{
+        const col = r.vsStock==null?'var(--sub)':r.vsStock>0?'var(--green)':'var(--red)';
+        return `<tr style="border-top:1px solid var(--line);">
+          <td style="padding:4px 0;">${esc(r.label)} <span style="color:var(--sub);">×${r.rate.toFixed(2)}</span></td>
+          <td class="num" style="text-align:right;">${won(r.rev)}</td>
+          <td class="num" style="text-align:right;${r.profit<0?'color:var(--red);':''}">${won(r.profit)}</td>
+          <td class="num" style="text-align:right;">${r.payback!=null?r.payback+'년':'—'}</td>
+          <td class="num" style="text-align:right;">${r.end!=null?won(r.end):'—'}</td>
+          <td class="num" style="text-align:right;color:${col};font-weight:700;">${r.vsStock!=null?(r.vsStock>0?'+':'')+won(r.vsStock):'—'}</td>
+        </tr>`;
+      }).join('')}
+    </table></div>
+    <div style="font-size:11.5px;color:var(--sub);margin-top:7px;line-height:1.6;">
+      묶이는 돈 ${won(b.invest)} · 연 ${(INV_RULE.stockRate*100).toFixed(0)}%로 ${b.years}년 굴리면 ${won(b.stock)}${b.draw?` (매월 ${won(b.draw)} 인출 기준)`:''}<br>
+      ${be?`주식과 같아지려면 월매출 <b>${won(be.needRev)}</b> 이상 · 월순익 ${won(be.needProfit)}`:''}
+      ${dec?`<br>주 수요층 연 ${dec.rate}% 감소 반영 시 ${b.years}년차 월매출 ${won(dec.lastRev)} · 잔액 ${won(dec.end)}`:''}
+    </div>
+  </div>`;
+}
+
 function toggleOwner(){
   const on = !!document.getElementById('f_owner')?.checked;
   ['wrap_deposit','wrap_rent'].forEach(id=>{
@@ -3508,6 +4050,7 @@ function liveCalc(){
   renderFit(fd);
   renderAcq(fd);
   renderDemand(fd);
+  renderBand(fd);
 }
 async function saveSite(){
   const d = formData();
@@ -4299,6 +4842,17 @@ function renderCafeList(v){
         <div class="sv-sub">점유율 조사 ${done}/${cnt} · ${sortLabel}</div></div>
       <button class="btn btn-primary" onclick="addCafe()">+ 매장 추가</button>
     </header>
+    <div id="svLockerSync" style="display:none;background:var(--card);border:1px solid var(--teal);border-radius:12px;padding:14px;margin-bottom:14px;">
+      <div id="svLockerGuide"></div>
+      <label style="font-size:12px;font-weight:600;color:var(--sub);display:block;margin:12px 0 4px;">수집 결과를 여기에 붙여넣으세요</label>
+      <textarea id="svLockerPaste" rows="4" style="width:100%;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:monospace;resize:vertical;" placeholder="매장명&#9;사용중&#9;총갯수&#9;주소&#9;와우플코드&#10;앤딩스터디카페 다산점&#9;31&#9;45&#9;경기 남양주시 도농로 29&#9;ED003"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="previewLockerSync()">미리보기</button>
+        <button class="btn btn-sm" onclick="document.getElementById('svLockerSync').style.display='none'">취소</button>
+      </div>
+      <div id="svLockerPreview" style="margin-top:10px;"></div>
+    </div>
+
     <div id="svAutoSearch" style="display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;">
       <div id="svSearchGuide"></div>
       <div id="svSearchPaste" style="display:none;margin-top:10px;">
@@ -4315,7 +4869,9 @@ function renderCafeList(v){
     ${cnt===0 ? `<div style="text-align:center;padding:30px 0;">
       <div style="font-size:40px;margin-bottom:10px;">🔍</div>
       <p style="color:var(--sub);margin-bottom:14px;">아직 등록된 매장이 없어요.<br>자동 검색으로 이 지역의 스터디카페를 한 번에 불러올 수 있어요.</p>
-      <button class="btn btn-primary" onclick="startAutoSearch()">🔍 스터디카페 자동 검색</button>
+      <button class="btn btn-primary" onclick="startLockerSync()">🔒 와우플 조사</button>
+      <button class="btn" onclick="startGoscaSync()">🟩 고스카 조사</button>
+      <button class="btn" onclick="startAutoSearch()">🔍 스터디카페 자동 검색</button>
     </div>` : ''}
     <div class="toolbar" style="margin-bottom:6px;">
       <span style="font-size:12px;color:var(--sub);align-self:center;margin-right:2px;">정렬</span>
@@ -4326,7 +4882,9 @@ function renderCafeList(v){
       <button class="chip ${svFilter==='target'?'active':''}" onclick="setSvFilter('target')">⭐ 전환 타깃</button>
       <button class="chip ${svFilter==='nonres'?'active':''}" onclick="setSvFilter('nonres')">🏠 비상주 추천</button>
       <button class="chip ${svFilter==='todo'?'active':''}" onclick="setSvFilter('todo')">미조사</button>
-      <button class="chip" style="margin-left:auto;" onclick="startAutoSearch()">🔍 자동 검색</button>
+      <button class="chip" style="margin-left:auto;background:var(--teal);color:#fff;border-color:var(--teal);" onclick="startLockerSync()">🔒 와우플 조사</button>
+      <button class="chip" onclick="startGoscaSync()">🟩 고스카 조사</button>
+      <button class="chip" onclick="startAutoSearch()">🔍 자동 검색</button>
       <button class="chip" onclick="toggleSvMap()">🗺️ 지도</button>
       ${svMapOpen ? `<button class="chip ${svMapMe?'active':''}" onclick="toggleSvMapMe()">${svMapMe?'📍 내 위치 중심':'🗺 전체 보기'}</button>` : ''}
     </div>
@@ -4348,7 +4906,7 @@ function renderCafeList(v){
       const peakBadge = (isPeak85 && (o == null || peak > o)) ? `<span class="badge2 b-peak">🔥 최고 ${peak}%</span>` : '';
       return `<div class="v-card${isPeak85?' peak85':''}" style="border-left:4px solid ${statusCol};${c.closed?'opacity:.6;':''}" onclick="editCafe('${c.id}')">
         <div class="v-name">${c.target?'<span class="star">⭐</span>':''}${esc(c.name)}${(sortByLoc && c._dist!=null && c._dist<99999)?`<span style="font-size:11px;color:var(--sub);margin-left:6px;">📍 ${c._dist<1000?Math.round(c._dist)+'m':(c._dist/1000).toFixed(1)+'km'}</span>`:''}${c.closed?' <span style="font-size:12px;color:#2B2B2B;font-weight:700;">(폐업)</span>':''}</div>
-        <div class="v-sub">${esc(c.dong||'')}${c.brand?` · ${esc(c.brand)}`:''}${c.lockerDate?` · 조사 ${esc(c.lockerDate)}`:''}</div>
+        <div class="v-sub">${esc(c.dong||'')}${c.brand?` · ${esc(c.brand)}`:''}${c.lockerDate?` · 조사 ${esc(c.lockerTime||c.lockerDate)}`:''}</div>
         ${o!=null&&!c.closed?`<div class="occ-row"><b style="color:${statusCol}">${o}%</b><span>사물함 ${esc(c.lockerUsed)}/${esc(c.lockerTotal)}</span></div>`:''}
         ${histLineHTML(c)}
         <div class="v-badges">
@@ -4413,7 +4971,7 @@ function updateCafeListOnly(){
     const peakBadge = (isPeak85 && (o == null || peak > o)) ? `<span class="badge2 b-peak">🔥 최고 ${peak}%</span>` : '';
     return `<div class="v-card${isPeak85?' peak85':''}" style="border-left:4px solid ${statusCol};${c.closed?'opacity:.6;':''}" onclick="editCafe('${c.id}')">
       <div class="v-name">${c.target?'<span class="star">⭐</span>':''}${esc(c.name)}${distLabel}${c.closed?' <span style="font-size:12px;color:#2B2B2B;font-weight:700;">(폐업)</span>':''}</div>
-      <div class="v-sub">${esc(c.dong||'')}${c.brand?` · ${esc(c.brand)}`:''}${c.lockerDate?` · 조사 ${esc(c.lockerDate)}`:''}</div>
+      <div class="v-sub">${esc(c.dong||'')}${c.brand?` · ${esc(c.brand)}`:''}${c.lockerDate?` · 조사 ${esc(c.lockerTime||c.lockerDate)}`:''}</div>
       ${o!=null&&!c.closed?`<div class="occ-row"><b style="color:${statusCol}">${o}%</b><span>사물함 ${esc(c.lockerUsed)}/${esc(c.lockerTotal)}</span></div>`:''}
       ${histLineHTML(c)}
       <div class="v-badges">${occBadge}${peakBadge}${nonres?'<span class="badge2 b-nr">🏠 비상주 추천</span>':''}${c.target?'<span class="badge2 b-occ-hi">⭐ 고스카 전환</span>':''}${vendorBadge}</div>
@@ -4831,6 +5389,7 @@ function cafeFormHTML(c){
 
     <div class="grid2" style="margin-top:8px;">
       <div class="field"><label>키오스크 벤더</label><select id="cf_vendor" class="inline-input">${VENDORS.map(x=>`<option ${c?.vendor===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>고스카 지점 주소</label><input id="cf_gos" class="inline-input" value="${esc(c?.gosSlug||'')}" placeholder="Anding-Gaebongyeok 또는 주소 전체"><div class="hint" style="font-size:11px;color:var(--sub);">고스카에서 이 매장을 열고 주소창을 붙여넣으면 사물함이 자동 갱신됩니다</div></div>
       <div class="field" style="grid-column:1/-1;"><label>상태</label><div class="cf-toggles"><input type="checkbox" id="cf_target" ${c?.target?'checked':''}><label for="cf_target" class="cf-toggle cf-t"> 전환 타깃</label><input type="checkbox" id="cf_closed" ${c?.closed?'checked':''}><label for="cf_closed" class="cf-toggle cf-c"> 폐업</label></div></div>
     </div>
 
@@ -5190,6 +5749,455 @@ const NAVER_COLLECT_SCRIPT = `(async()=>{
   console.log('수집 완료:', out.length, '건');
   alert(out.length+'건을 모았습니다. 다운로드된 naver-myplace.json 을 명당에 올려 주세요.');
 })();`;
+
+/* ═══════════════════════════════════════════════════════════
+   와우플 사물함 자동 조사
+   지역 하나를 와우플에서 열어 두고, 사장님 브라우저에서 수집 스크립트를
+   돌린 뒤 결과를 붙여넣는 방식입니다. 명당이 와우플을 직접 읽을 수는
+   없습니다(브라우저가 다른 사이트 읽기를 막습니다 — CORS).
+   ═══════════════════════════════════════════════════════════ */
+
+/* 고스카 주소에서 지점 코드만 꺼냅니다.
+   https://apis.gosca.co.kr/storeMain/gosca/Anding-Gaebongyeok/locker → Anding-Gaebongyeok */
+function goscaSlug(v){
+  const t = String(v||'').trim();
+  if(!t) return '';
+  const m = /storeMain\/[^/]+\/([A-Za-z0-9\-_]+)/.exec(t);
+  return m ? m[1] : (/^[A-Za-z0-9\-_]+$/.test(t) ? t : '');
+}
+
+/* 지역 이름 → 와우플 지역 주소.  "경기 남양주시" → /area/경기/남양주시 */
+function wowpleAreaUrl(regionName){
+  const full = detectSido(String(regionName||'').trim());
+  const parts = full.split(/\s+/);
+  const base = 'https://www.wowple.com/area/';
+  if(parts.length >= 2) return base + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts.slice(1).join(' '));
+  return base + encodeURIComponent(full);
+}
+
+/* 와우플 화면에서 돌릴 수집 스크립트.
+   보이는 내용만 읽습니다. 로그인도 저장된 비밀번호도 쓰지 않습니다. */
+const WOWPLE_COLLECT_SCRIPT = `(async()=>{
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const $$=s=>[...document.querySelectorAll(s)];
+  const cards=$$('a[href^="/store/"]');
+  if(!cards.length){alert('와우플 지역 화면에서 실행해 주세요.\\n(왼쪽에 매장 목록이 보이는 상태)');return;}
+  document.getElementById('mdang-box')&&document.getElementById('mdang-box').remove();
+  const ov=document.createElement('div');ov.id='mdang-box';
+  ov.style.cssText='position:fixed;z-index:2147483647;right:18px;bottom:18px;width:360px;background:#0E6E5C;color:#fff;padding:14px 16px;border-radius:14px;font:13px/1.6 -apple-system,"Malgun Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:pre-wrap;';
+  ov.textContent='명당 수집 준비 중…';document.body.appendChild(ov);
+  const readStat=()=>{
+    const lab=$$('p').find(p=>p.textContent.trim()==='사물함');
+    if(!lab)return null;
+    const grid=lab.closest('.grid');if(!grid)return null;
+    const cells=[...grid.children].map(c=>{const ps=c.querySelectorAll('p');
+      return{label:(ps[1]&&ps[1].textContent.trim())||'',val:(ps[0]&&ps[0].textContent.replace(/\\s+/g,''))||''};});
+    const get=n=>{const c=cells.find(x=>x.label===n);return c?c.val:'';};
+    const texts=[...grid.parentElement.querySelectorAll('span')].map(x=>x.textContent.trim()).filter(t=>t.length>6);
+    const addr=texts.find(t=>/[가-힣]+(시|군|구)\\s/.test(t)&&/[0-9]/.test(t))||texts.find(t=>/(로|길)\\s*[0-9]/.test(t))||'';
+    return{addr,seat:get('개인석'),room:get('예약룸'),locker:get('사물함')};
+  };
+  const rows=[];let prev='';
+  for(let i=0;i<cards.length;i++){
+    const a=cards[i];
+    const code=(a.getAttribute('href')||'').split('/').pop();
+    const el=a.querySelector('p.truncate');
+    const name=el?el.textContent.trim():'';
+    ov.textContent='명당 수집 중…  '+(i+1)+' / '+cards.length+'\\n'+name;
+    a.click();
+    let st=null;
+    for(let t=0;t<25;t++){await sleep(200);const x=readStat();
+      if(x&&x.addr&&(x.addr!==prev||i===0)){st=x;break;}}
+    if(!st)st=readStat();
+    if(st&&st.addr)prev=st.addr;
+    const m=st?/^(\\d+)\\/(\\d+)$/.exec(st.locker):null;
+    rows.push([name,m?m[1]:'',m?m[2]:'',st?st.addr:'',code,st?st.seat:'',st?st.room:'']);
+  }
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const when=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  const tsv='#조사시각\\t'+when+'\\n매장명\\t사용중\\t총갯수\\t주소\\t와우플코드\\t개인석\\t예약룸\\n'+rows.map(r=>r.join('\\t')).join('\\n');
+  const ok=rows.filter(r=>r[2]).length;
+  ov.innerHTML='';
+  const t1=document.createElement('div');t1.style.cssText='font-weight:700;margin-bottom:6px;';
+  t1.textContent='수집 완료 — '+ok+' / '+rows.length+'곳  ('+when+')';
+  const ta=document.createElement('textarea');ta.value=tsv;
+  ta.style.cssText='width:100%;height:150px;border:0;border-radius:8px;padding:8px;font:11px/1.5 ui-monospace,Menlo,monospace;resize:vertical;color:#1A1A1A;';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-top:8px;';
+  const mk=(l,bg,fn)=>{const b=document.createElement('button');b.textContent=l;
+    b.style.cssText='flex:1;border:0;border-radius:8px;padding:8px 0;cursor:pointer;font:13px/1 inherit;font-weight:700;background:'+bg+';color:'+(bg==='#fff'?'#0E6E5C':'#fff')+';';
+    b.onclick=fn;return b;};
+  bar.appendChild(mk('복사','#fff',function(){ta.select();ta.setSelectionRange(0,999999);
+    let done=false;try{done=document.execCommand('copy');}catch(e){}
+    if(!done&&navigator.clipboard)navigator.clipboard.writeText(tsv).then(function(){},function(){});
+    t1.textContent='복사했습니다 — 명당에 붙여넣으세요.';}));
+  bar.appendChild(mk('닫기','rgba(255,255,255,.22)',function(){ov.remove();}));
+  ov.append(t1,ta,bar);ta.select();
+})();`;
+
+function copyWowpleScript(){
+  copyText(WOWPLE_COLLECT_SCRIPT, '수집 스크립트를 복사했어요 — 와우플 화면에서 F12 → Console 에 붙여넣고 Enter를 누르세요.');
+}
+
+/* 패널 열기 */
+function startLockerSync(){
+  const r = regions.find(x=>x.id===svRegionId);
+  if(!r){ notify('지역을 먼저 선택해 주세요.'); return; }
+  const url = wowpleAreaUrl(r.name);
+  const box = document.getElementById('svLockerSync');
+  box.style.display = 'block';
+  document.getElementById('svLockerGuide').innerHTML = `
+    <div style="font-weight:700;margin-bottom:8px;">🔒 ${esc(r.name)} 사물함 자동 조사</div>
+    <ol style="margin:0 0 10px;padding-left:19px;font-size:13px;line-height:1.95;">
+      <li><a href="${url}" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700;">와우플에서 ${esc(r.name)} 열기 ↗</a> — 새 탭으로 열립니다.</li>
+      <li>그 화면에서 <b>F12 → Console</b> 탭을 열고,
+          <button class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="copyWowpleScript()">📋 수집 스크립트 복사</button> 한 걸 붙여넣고 Enter.</li>
+      <li>끝나면 <b>복사</b>를 누르고, 아래에 붙여넣으세요.</li>
+    </ol>
+    <div style="font-size:11.5px;color:var(--sub);line-height:1.7;">
+      와우플에 등록된 매장만 나옵니다. 화면에 보이는 수치를 그대로 읽는 방식이라,
+      직접 하나씩 눌러 보는 것과 같습니다. <b>실시간 수치</b>이므로 요일·시각을 맞춰 찍어야 비교가 됩니다.
+    </div>`;
+  document.getElementById('svLockerPaste').value = '';
+  document.getElementById('svLockerPreview').innerHTML = '';
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* 붙여넣은 표를 읽어 기존 매장과 맞춰 봅니다 */
+let lockerSyncPlan = null;
+function previewLockerSync(){
+  const raw = (document.getElementById('svLockerPaste').value || '').trim();
+  if(!raw){ notify('수집 결과를 붙여넣어 주세요.'); return; }
+
+  let when = '', src = '와우플';
+  const lines = raw.split(/\r?\n/).filter(l=>l.trim());
+  const rows = [];
+  lines.forEach(line=>{
+    const cell = line.split('\t').map(x=>x.trim());
+    if(cell[0] === '#조사시각'){ when = cell[1] || ''; return; }
+    if(cell[0] === '#출처'){ src = cell[1] || '와우플'; return; }
+    if(cell[0] === '매장명') return;                       // 머리글
+    const [name, used, total, addr, code, seat, room, note] = cell;
+    if(!name) return;
+    rows.push({ name, used, total, addr:addr||'', code:code||'', seat:seat||'', room:room||'', note:note||'' });
+  });
+  if(!rows.length){ notify('읽을 수 있는 줄이 없어요. 수집 창의 내용을 그대로 복사해 주세요.'); return; }
+
+  const mine = cafes.filter(c=>c.regionId===svRegionId);
+  const isGos = src.indexOf('고스카') === 0;
+  const byCode = new Map();
+  mine.forEach(c=>{ const k = isGos ? goscaSlug(c.gosSlug) : c.wowCode; if(k) byCode.set(k, c); });
+  const byName = new Map(); mine.forEach(c=>{ const k=cafeCore(c.name); if(k) byName.set(k, c); });
+  const byAddr = new Map(); mine.forEach(c=>{ const k=cafeAddrKey(c.addr); if(k) byAddr.set(k, c); });
+
+  const plan = { when, src, isGos, discover: src === '고스카발견', update:[], create:[], skip:[], check:[] };
+  const taken = new Map();
+  rows.forEach(r=>{
+    const t = parseInt(r.total,10), u = parseInt(r.used,10);
+    const hasNum = t>0 && !isNaN(u) && u>=0;
+    const hit = byCode.get(r.code)
+             || byName.get(cafeCore(r.name))
+             || (r.addr ? byAddr.get(cafeAddrKey(r.addr)) : null);
+    if(hit && taken.has(hit.id)){
+      /* 앞줄이 이미 이 매장으로 맞춰졌습니다. 멋대로 새로 만들지 않고 확인을 요청합니다. */
+      plan.check.push({ row:r, cafe:hit, other:taken.get(hit.id), hasNum });
+      return;
+    }
+    if(hit){
+      taken.set(hit.id, r.name);
+      const before = occOf(hit);
+      const after = hasNum ? Math.min(100, Math.round(u/t*100)) : null;
+      plan.update.push({ row:r, cafe:hit, before, after, hasNum,
+        renamed: cafeCore(hit.name) !== cafeCore(r.name),
+        revived: !!hit.closed });          // 폐업 표시인데 와우플에 살아 있음
+    }else if(hasNum || r.addr){
+      plan.create.push({ row:r, hasNum });
+    }else if(plan.discover && r.name){
+      plan.create.push({ row:r, hasNum:false });
+    }else{
+      plan.skip.push({ row:r, why:'사물함 수치도 주소도 없음' });
+    }
+  });
+  lockerSyncPlan = plan;
+
+  const arrow = p => {
+    if(!p.hasNum) return `<span style="color:var(--sub);">${esc(p.row.note||'수치 없음')} — 건너뜀</span>`;
+    const b = p.before==null ? '—' : p.before+'%';
+    const same = p.before === p.after;
+    const col = p.after>=80?'#CE4A36':p.after>=60?'#0E7A5F':'var(--ink)';
+    return `<span style="color:var(--sub);">${b}</span> → <b style="color:${col};">${p.after}%</b>` +
+           `<span style="color:var(--sub);font-size:11.5px;"> (${p.row.used}/${p.row.total})${same?' · 변동 없음':''}</span>`;
+  };
+
+  const upHTML = plan.update.map(p=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;">
+      <b>${esc(p.cafe.name)}</b> ${arrow(p)}
+      ${p.renamed?`<div style="font-size:11.5px;color:#B07C10;">와우플 이름: ${esc(p.row.name)} — 이름이 다릅니다. 확인해 보세요.</div>`:''}
+      ${p.revived?`<div style="font-size:11.5px;color:#CE4A36;">명당에는 <b>폐업</b>으로 되어 있는데 와우플에서는 운영 중입니다. 확인해 보세요.</div>`:''}
+    </div>`).join('');
+  const newHTML = plan.create.map(p=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;">
+      <b>${esc(p.row.name)}</b>
+      ${p.hasNum?`<b style="color:var(--teal);"> ${Math.round(p.row.used/p.row.total*100)}%</b><span style="color:var(--sub);font-size:11.5px;"> (${p.row.used}/${p.row.total})</span>`:''}
+      <div style="font-size:11.5px;color:var(--sub);">${esc(p.row.addr||'주소 없음')}
+        ${p.row.name?` · <a href="https://map.naver.com/p/search/${encodeURIComponent(p.row.name)}" target="_blank" rel="noopener" style="color:var(--teal);">네이버에서 확인 ↗</a>`:''}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('svLockerPreview').innerHTML = `
+    <div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;">
+      <div style="font-weight:700;margin-bottom:8px;">
+        갱신 ${plan.update.length}곳 · <span style="color:var(--teal);">신설 ${plan.create.length}곳</span>
+        ${plan.check.length?` · <span style="color:#B07C10;">확인 필요 ${plan.check.length}곳</span>`:''}
+        ${plan.skip.length?` · 건너뜀 ${plan.skip.length}곳`:''}
+        ${when?`<span style="font-weight:400;color:var(--sub);font-size:12px;"> · 조사 ${esc(when)}</span>`:''}
+      </div>
+      ${plan.update.length?`<div style="font-size:12px;color:var(--sub);margin:10px 0 2px;">기존 매장 갱신</div>${upHTML}`:''}
+      ${plan.create.length?`<div style="font-size:12px;color:var(--sub);margin:12px 0 2px;">새로 생긴 곳 — 등록할까요?</div>${newHTML}`:''}
+      ${plan.check.length?`<div style="font-size:12px;color:#B07C10;margin:12px 0 2px;">확인 필요 — 같은 매장으로 보이는 줄이 둘 이상입니다 (그냥 두면 반영하지 않습니다)</div>` +
+        plan.check.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;">
+          <b>${esc(x.row.name)}</b>
+          <div style="font-size:11.5px;color:var(--sub);">명당의 <b>${esc(x.cafe.name)}</b>에 이미 «${esc(x.other)}» 줄이 맞춰졌습니다. 둘 중 어느 쪽인지 확인한 뒤 매장을 직접 수정해 주세요.</div>
+        </div>`).join('') : ''}
+      ${plan.skip.length?`<div style="font-size:11.5px;color:var(--sub);margin-top:10px;">건너뜀: ${plan.skip.map(x=>esc(x.row.name)).join(', ')}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="applyLockerSync(true)">전부 반영 (갱신 + 신설)</button>
+        <button class="btn btn-sm" onclick="applyLockerSync(false)">갱신만 반영</button>
+        <button class="btn btn-sm" onclick="document.getElementById('svLockerSync').style.display='none'">취소</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--sub);margin-top:8px;">
+        신설로 올라온 곳은 운영 여부·중복을 네이버에서 확인하신 뒤 두셔도 됩니다. 나중에 매장 카드에서 지울 수 있어요.
+      </div>
+    </div>`;
+}
+
+/* 반영 */
+async function applyLockerSync(withNew){
+  if(!lockerSyncPlan){ notify('먼저 미리보기를 눌러 주세요.'); return; }
+  if(!db || !fbUser){ notify('로그인이 필요해요.'); return; }
+  const plan = lockerSyncPlan;
+  const when = plan.when || '';
+  const day = when ? when.slice(0,10) : new Date().toISOString().slice(0,10);
+  const by = (fbUser && fbUser.email) || '';
+
+  try{
+    const batch = db.batch();
+    let nUp = 0, nNew = 0;
+    plan.update.forEach(p=>{
+      if(!p.hasNum) return;
+      const patch = { lockerUsed:String(p.row.used), lockerTotal:String(p.row.total),
+        lockerDate:day, lockerTime:when, vendor:plan.isGos?'고스카':'와우플',
+        updatedBy:by, updatedAt:Date.now() };
+      if(plan.isGos){ if(p.row.code) patch.gosSlug = p.row.code; }
+      else { patch.wowCode = p.row.code || ''; }
+      if(!p.cafe.addr && p.row.addr) patch.addr = p.row.addr;
+      batch.update(db.collection('cafes').doc(p.cafe.id), patch);
+      nUp++;
+    });
+    if(withNew){
+      plan.create.forEach(p=>{
+        const id = svRegionId + '__wow_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+        batch.set(db.collection('cafes').doc(id), {
+          id, regionId: svRegionId,
+          name: p.row.name, dong:'', brand:'',
+          addr: p.row.addr || '',
+          lockerUsed: p.hasNum ? String(p.row.used) : '',
+          lockerTotal: p.hasNum ? String(p.row.total) : '',
+          lockerDate: p.hasNum ? day : '', lockerTime: p.hasNum ? when : '',
+          vendor: plan.isGos ? '고스카' : '와우플',
+          wowCode: plan.isGos ? '' : (p.row.code || ''),
+          gosSlug: plan.isGos ? (p.row.code || '') : '',
+          target:false, nonres:false, closed:false,
+          memo: (plan.isGos ? '고스카' : '와우플') + ' 자동 조사로 신설 — 운영 여부 확인 필요',
+          updatedBy:by, updatedAt:Date.now()
+        });
+        nNew++;
+      });
+    }
+    await batch.commit();
+    document.getElementById('svLockerSync').style.display = 'none';
+    lockerSyncPlan = null;
+    notify(`갱신 ${nUp}곳${nNew?` · 신설 ${nNew}곳`:''} 반영했어요.`);
+  }catch(e){
+    notify('반영 실패: ' + (e.message||''));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   고스카 — ① 등록된 지점 사물함 갱신  ② 지역 신규 매장 발견
+   고스카는 지역 필터가 없고 검색이 매장명만 봅니다.
+   그래서 지점 주소를 한 번 등록해 두고 그걸로 도는 방식입니다.
+   ═══════════════════════════════════════════════════════════ */
+const GOSCA_HOME = 'https://apis.gosca.co.kr/storeLists/gosca';
+
+/* 이 지역에서 고스카로 조사할 매장 목록 */
+function goscaTargets(){
+  return cafes.filter(c => c.regionId===svRegionId && !c.closed && goscaSlug(c.gosSlug))
+              .map(c => ({ id:c.id, name:c.name, slug:goscaSlug(c.gosSlug) }));
+}
+/* 고스카라고 표시해 뒀지만 주소를 아직 안 넣은 매장 */
+function goscaMissing(){
+  return cafes.filter(c => c.regionId===svRegionId && !c.closed
+                        && (c.vendor==='고스카') && !goscaSlug(c.gosSlug));
+}
+
+/* 지역의 중심 좌표 — 등록된 매장들의 평균 */
+function regionCenter(){
+  const pts = cafes.filter(c=>c.regionId===svRegionId && c.lat && c.lng);
+  if(!pts.length) return null;
+  return { lat: pts.reduce((a,c)=>a+c.lat,0)/pts.length,
+           lng: pts.reduce((a,c)=>a+c.lng,0)/pts.length, n: pts.length };
+}
+
+/* ── ① 사물함 갱신 스크립트 ── */
+function goscaSyncScript(targets){
+  const list = JSON.stringify(targets.map(t=>[t.name, t.slug]));
+  return `(async()=>{
+  const T=${list};
+  if(!location.host.includes('gosca')){alert('고스카 화면에서 실행해 주세요.');return;}
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;z-index:2147483647;right:18px;bottom:18px;width:360px;background:#0E6E5C;color:#fff;padding:14px 16px;border-radius:14px;font:13px/1.6 -apple-system,"Malgun Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:pre-wrap;';
+  document.body.appendChild(ov);
+  const read=async(slug)=>{
+    const f=document.createElement('iframe');
+    f.style.cssText='position:fixed;left:-9999px;width:1000px;height:1000px;';
+    f.src='/storeMain/gosca/'+slug+'/locker';
+    document.body.appendChild(f);
+    try{
+      for(let i=0;i<30;i++){
+        await sleep(400);
+        const d=f.contentDocument;
+        if(d&&d.body){
+          const t=(d.body.innerText||'').replace(/\\n/g,' ');
+          if(t.includes('사물함현황')){
+            const m=/사물함현황\\s*([0-9]+)\\s*\\/\\s*([0-9]+)/.exec(t);
+            return m?{used:m[1],total:m[2]}:{err:'수치 못 읽음'};
+          }
+          if(t.includes('등록된 사용자만')) return {err:'관리형 — 회원 전용'};
+        }
+      }
+      return {err:'시간 초과'};
+    }catch(e){ return {err:'열람 불가'}; }
+    finally{ f.remove(); }
+  };
+  const rows=[];
+  for(let i=0;i<T.length;i++){
+    ov.textContent='고스카 조사 중…  '+(i+1)+' / '+T.length+'\\n'+T[i][0];
+    const r=await read(T[i][1]);
+    rows.push([T[i][0], r.used||'', r.total||'', '', T[i][1], '', '', r.err||'']);
+  }
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const when=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  const tsv='#조사시각\\t'+when+'\\n#출처\\t고스카\\n매장명\\t사용중\\t총갯수\\t주소\\t코드\\t개인석\\t예약룸\\t비고\\n'+rows.map(r=>r.join('\\t')).join('\\n');
+  const ok=rows.filter(r=>r[2]).length;
+  ov.innerHTML='';
+  const t1=document.createElement('div');t1.style.cssText='font-weight:700;margin-bottom:6px;';
+  t1.textContent='조사 완료 — '+ok+' / '+rows.length+'곳  ('+when+')';
+  const ta=document.createElement('textarea');ta.value=tsv;
+  ta.style.cssText='width:100%;height:150px;border:0;border-radius:8px;padding:8px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#1A1A1A;';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-top:8px;';
+  const mk=(l,bg,fn)=>{const b=document.createElement('button');b.textContent=l;
+    b.style.cssText='flex:1;border:0;border-radius:8px;padding:8px 0;cursor:pointer;font:13px/1 inherit;font-weight:700;background:'+bg+';color:'+(bg==='#fff'?'#0E6E5C':'#fff')+';';b.onclick=fn;return b;};
+  bar.appendChild(mk('복사','#fff',function(){ta.select();ta.setSelectionRange(0,999999);
+    try{document.execCommand('copy');}catch(e){}
+    if(navigator.clipboard)navigator.clipboard.writeText(tsv).then(function(){},function(){});
+    t1.textContent='복사했습니다 — 명당에 붙여넣으세요.';}));
+  bar.appendChild(mk('닫기','rgba(255,255,255,.22)',function(){ov.remove();}));
+  ov.append(t1,ta,bar);ta.select();
+})();`;
+}
+
+/* ── ② 신규 발견 스크립트 — 지역 좌표 기준 거리순 훑기 ── */
+function goscaFindScript(center, sigungu){
+  return `(async()=>{
+  if(!location.host.includes('gosca')){alert('고스카 화면에서 실행해 주세요.');return;}
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const C={lat:${center.lat},lng:${center.lng}};
+  /* 이 화면에서만 기준 위치를 ${sigungu} 로 봅니다 (새로고침하면 사라집니다) */
+  const fake=cb=>cb({coords:{latitude:C.lat,longitude:C.lng,accuracy:20},timestamp:Date.now()});
+  navigator.geolocation.getCurrentPosition=s=>fake(s);
+  navigator.geolocation.watchPosition=s=>{fake(s);return 1;};
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;z-index:2147483647;right:18px;bottom:18px;width:360px;background:#0E6E5C;color:#fff;padding:14px 16px;border-radius:14px;font:13px/1.6 -apple-system,"Malgun Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:pre-wrap;';
+  ov.textContent='기준 위치를 ${sigungu} 로 맞추는 중…';document.body.appendChild(ov);
+  const near=[...document.querySelectorAll('button,div,span,a')].find(e=>e.textContent.trim()==='내 주변'&&e.children.length===0);
+  if(near) near.click();
+  await sleep(3500);
+  const grab=()=>{const t=document.body.innerText;
+    return [...t.matchAll(/\\n(스터디카페|관리형스터디카페|공유오피스)\\n([^\\n]+)\\n([^\\n]+)/g)]
+      .map(m=>({kind:m[1],name:m[2].trim(),addr:m[3].trim()}));};
+  let seen=new Map();
+  for(let p=0;p<12;p++){
+    grab().forEach(x=>{ if(x.addr.includes('${sigungu}')) seen.set(x.name,x); });
+    ov.textContent='${sigungu} 매장 찾는 중…  '+seen.size+'곳  (훑기 '+(p+1)+'/12)';
+    window.scrollTo(0,document.body.scrollHeight);
+    await sleep(1400);
+  }
+  const rows=[...seen.values()];
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const when=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  const tsv='#조사시각\\t'+when+'\\n#출처\\t고스카발견\\n매장명\\t사용중\\t총갯수\\t주소\\t코드\\t개인석\\t예약룸\\n'+
+    rows.map(r=>[r.name,'','',r.addr,'','',''].join('\\t')).join('\\n');
+  ov.innerHTML='';
+  const t1=document.createElement('div');t1.style.cssText='font-weight:700;margin-bottom:6px;';
+  t1.textContent='${sigungu}에서 '+rows.length+'곳 찾았습니다.';
+  const h=document.createElement('div');h.style.cssText='font-size:12px;opacity:.85;margin-bottom:8px;';
+  h.textContent='사물함 수치는 없습니다. 명당에 넣은 뒤 지점 주소를 등록하세요.';
+  const ta=document.createElement('textarea');ta.value=tsv;
+  ta.style.cssText='width:100%;height:140px;border:0;border-radius:8px;padding:8px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#1A1A1A;';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-top:8px;';
+  const mk=(l,bg,fn)=>{const b=document.createElement('button');b.textContent=l;
+    b.style.cssText='flex:1;border:0;border-radius:8px;padding:8px 0;cursor:pointer;font:13px/1 inherit;font-weight:700;background:'+bg+';color:'+(bg==='#fff'?'#0E6E5C':'#fff')+';';b.onclick=fn;return b;};
+  bar.appendChild(mk('복사','#fff',function(){ta.select();ta.setSelectionRange(0,999999);
+    try{document.execCommand('copy');}catch(e){}
+    if(navigator.clipboard)navigator.clipboard.writeText(tsv).then(function(){},function(){});
+    t1.textContent='복사했습니다 — 명당에 붙여넣으세요.';}));
+  bar.appendChild(mk('닫기','rgba(255,255,255,.22)',function(){ov.remove();}));
+  ov.append(t1,h,ta,bar);ta.select();
+})();`;
+}
+
+function copyGoscaSync(){
+  const t = goscaTargets();
+  if(!t.length){ notify('이 지역에 고스카 지점 주소가 등록된 매장이 없어요.'); return; }
+  copyText(goscaSyncScript(t), `${t.length}곳 조사 스크립트를 복사했어요 — 고스카 화면 Console 에 붙여넣으세요.`);
+}
+function copyGoscaFind(){
+  const r = regions.find(x=>x.id===svRegionId);
+  const c = regionCenter();
+  if(!c){ notify('이 지역 매장에 좌표가 없어 기준점을 잡을 수 없어요. 매장 몇 곳에 주소를 넣어 주세요.'); return; }
+  const sigungu = detectSido(r.name).split(/\s+/).pop();
+  copyText(goscaFindScript(c, sigungu), `${sigungu} 발견 스크립트를 복사했어요 — 고스카 화면 Console 에 붙여넣으세요.`);
+}
+
+/* 패널 */
+function startGoscaSync(){
+  const r = regions.find(x=>x.id===svRegionId);
+  if(!r){ notify('지역을 먼저 선택해 주세요.'); return; }
+  const t = goscaTargets(), miss = goscaMissing(), c = regionCenter();
+  const sigungu = detectSido(r.name).split(/\s+/).pop();
+  const box = document.getElementById('svLockerSync');
+  box.style.display = 'block';
+  document.getElementById('svLockerGuide').innerHTML = `
+    <div style="font-weight:700;margin-bottom:8px;">🟩 ${esc(r.name)} 고스카 조사</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <a href="${GOSCA_HOME}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="font-size:12px;">고스카 열기 ↗</a>
+      <button class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="copyGoscaSync()">📋 사물함 갱신 스크립트 (${t.length}곳)</button>
+      <button class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="copyGoscaFind()">🔎 ${esc(sigungu)} 신규 발견 스크립트</button>
+    </div>
+    <div style="font-size:12.5px;line-height:1.85;">
+      <b>① 사물함 갱신</b> — 지점 주소를 등록해 둔 <b>${t.length}곳</b>을 한 번에 읽어 옵니다.
+      ${miss.length?`<br><span style="color:#B07C10;">고스카로 표시됐지만 주소가 없는 매장이 ${miss.length}곳 있습니다: ${miss.slice(0,4).map(c=>esc(c.name)).join(', ')}${miss.length>4?' 외':''} — 매장을 열어 「고스카 지점 주소」에 넣어 주세요.</span>`:''}
+      <br><b>② 신규 발견</b> — ${esc(sigungu)} 기준으로 주변 매장을 훑어 <b>새로 생긴 곳</b>을 찾습니다.
+      ${c?`<span style="color:var(--sub);">(매장 ${c.n}곳 좌표의 중심을 기준점으로 씁니다)</span>`:`<span style="color:#B07C10;">좌표가 있는 매장이 없어 지금은 쓸 수 없습니다.</span>`}
+      <br>사물함 수치는 안 나오고 <b>어떤 매장이 있는지만</b> 알려줍니다.
+    </div>
+    <div style="font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.7;">
+      고스카는 검색이 매장명만 보기 때문에 지역으로 한 번에 긁어올 수 없습니다.
+      지점 주소를 한 번 등록해 두면 그 뒤로는 버튼 한 번으로 갱신됩니다.
+    </div>`;
+  document.getElementById('svLockerPaste').value = '';
+  document.getElementById('svLockerPreview').innerHTML = '';
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
 
 function copyNaverScript(){
   copyText(NAVER_COLLECT_SCRIPT, '수집 스크립트를 복사했어요 — 네이버 지도 콘솔에 붙여넣고 Enter를 누르세요.');
@@ -5669,6 +6677,9 @@ async function saveCafe(){
     name, dong: g('cf_dong').trim(), brand: g('cf_brand').trim(), addr,
     lat, lng,
     lockerUsed: lu, lockerTotal: lt, vendor: g('cf_vendor'),
+    wowCode: prev?.wowCode || '',
+    gosSlug: goscaSlug(g('cf_gos')) || prev?.gosSlug || '',
+    lockerTime: prev?.lockerTime || '',
     target: document.getElementById('cf_target').checked,
     closed: document.getElementById('cf_closed').checked,
     nonres: prev?.nonres||false,
